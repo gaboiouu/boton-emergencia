@@ -1,0 +1,3007 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Botón Rojo" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <meta name="description" content="Botón Rojo – Nuevo Chimbote Seguro. Interfaz móvil demostrativa en amarillo y negro, con el botón SOS como único elemento rojo, presentada dentro de un teléfono y adaptable a celulares." />
+  <title>Botón Rojo · App móvil amarillo, negro y SOS rojo</title>
+  <style>
+    :root {
+      --red: #d71920;
+      --red-dark: #a90f15;
+      --red-soft: #fff1f2;
+      --navy: #0b1f3a;
+      --navy-2: #17365f;
+      --blue: #2563eb;
+      --green: #138a4b;
+      --yellow: #d97706;
+      --purple: #7c3aed;
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #142033;
+      --muted: #64748b;
+      --line: #dbe3ed;
+      --shadow: 0 14px 40px rgba(11, 31, 58, 0.12);
+      --radius: 20px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--navy); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.35);
+      outline-offset: 2px;
+    }
+    a { color: inherit; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    .auth-screen {
+      min-height: 100vh;
+      padding: calc(24px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+      background:
+        radial-gradient(circle at 80% 10%, rgba(215, 25, 32, 0.30), transparent 32%),
+        radial-gradient(circle at 10% 85%, rgba(37, 99, 235, 0.25), transparent 34%),
+        linear-gradient(145deg, #071529 0%, #0b1f3a 48%, #17365f 100%);
+      display: grid;
+      place-items: center;
+      color: white;
+    }
+    .auth-card {
+      width: min(100%, 460px);
+      background: rgba(255,255,255,0.97);
+      color: var(--text);
+      border-radius: 30px;
+      padding: 28px;
+      box-shadow: 0 28px 80px rgba(0,0,0,.28);
+      border: 1px solid rgba(255,255,255,.35);
+    }
+    .brand-mark {
+      width: 58px; height: 58px; border-radius: 18px;
+      display: grid; place-items: center;
+      color: white; background: linear-gradient(145deg, var(--red), #f0444a);
+      box-shadow: 0 10px 28px rgba(215, 25, 32, .28);
+      flex: 0 0 auto;
+    }
+    .brand-mark svg { width: 32px; height: 32px; }
+    .auth-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .auth-brand h1 { font-size: 1.35rem; margin: 0 0 3px; letter-spacing: -.02em; }
+    .auth-brand p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .security-message {
+      padding: 14px 16px; border-radius: 15px; background: var(--red-soft); color: #8b1117;
+      font-size: .9rem; line-height: 1.45; margin-bottom: 18px; border: 1px solid #fecdd3;
+    }
+
+    .field { display: grid; gap: 7px; margin-bottom: 14px; }
+    .field label { font-size: .82rem; color: #42526a; font-weight: 700; }
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid var(--line); background: white; color: var(--text);
+      border-radius: 13px; padding: 12px 13px; min-height: 46px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .textarea { min-height: 96px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); outline: 0; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .btn {
+      border: 0; border-radius: 13px; min-height: 44px; padding: 11px 16px;
+      font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform .15s, opacity .2s, box-shadow .2s;
+    }
+    .btn:active { transform: translateY(1px) scale(.995); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: white; box-shadow: 0 7px 20px rgba(11,31,58,.18); }
+    .btn-danger { background: var(--red); color: white; box-shadow: 0 8px 24px rgba(215,25,32,.22); }
+    .btn-success { background: var(--green); color: white; }
+    .btn-warning { background: #fff7ed; color: #9a4b04; border: 1px solid #fed7aa; }
+    .btn-outline { background: white; color: var(--navy); border: 1px solid var(--line); }
+    .btn-ghost { background: transparent; color: var(--navy); }
+    .btn-block { width: 100%; }
+    .btn-sm { min-height: 36px; padding: 8px 11px; border-radius: 10px; font-size: .82rem; }
+    .auth-actions { display: grid; gap: 10px; margin-top: 6px; }
+    .demo-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .demo-roles .btn { font-size: .78rem; min-height: 38px; padding: 8px; }
+    .legal-note { color: var(--muted); font-size: .74rem; line-height: 1.45; margin: 16px 0 0; text-align: center; }
+
+    .app-shell { min-height: 100vh; padding-bottom: calc(78px + var(--safe-bottom)); }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      min-height: calc(66px + var(--safe-top));
+      padding: calc(9px + var(--safe-top)) 14px 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(255,255,255,.94); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(219,227,237,.9);
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar .brand-mark { width: 42px; height: 42px; border-radius: 13px; }
+    .topbar .brand-mark svg { width: 23px; height: 23px; }
+    .topbar-title { min-width: 0; }
+    .topbar-title strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .9rem; }
+    .topbar-title small { color: var(--muted); display: block; font-size: .71rem; margin-top: 1px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .role-select {
+      max-width: 118px; border: 1px solid var(--line); border-radius: 999px;
+      padding: 8px 28px 8px 10px; background: white; font-weight: 800; color: var(--navy); font-size: .73rem;
+    }
+    .net-pill {
+      border: 0; border-radius: 999px; padding: 7px 10px; font-size: .7rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .net-pill::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: currentColor; box-shadow: 0 0 0 3px rgba(19,138,75,.12); }
+    .net-pill.online { color: var(--green); background: #ecfdf3; }
+    .net-pill.offline { color: var(--yellow); background: #fff7ed; }
+
+    .main-view { width: min(100%, 1440px); margin: 0 auto; padding: 16px 14px 22px; }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 2px 0 15px; }
+    .page-head h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.025em; }
+    .page-head p { margin: 4px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.4; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .09em; font-size: .67rem; font-weight: 900; color: var(--blue); margin-bottom: 5px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: 0 5px 18px rgba(11,31,58,.05); padding: 16px;
+    }
+    .card + .card { margin-top: 13px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+    .card-head h3 { margin: 0; font-size: .96rem; }
+    .card-head p { margin: 3px 0 0; color: var(--muted); font-size: .75rem; }
+    .soft-card { background: var(--surface-2); box-shadow: none; }
+    .red-card { background: linear-gradient(145deg, #9f0e14, var(--red)); color: white; border: 0; }
+    .navy-card { background: linear-gradient(145deg, #071529, var(--navy-2)); color: white; border: 0; }
+    .red-card .muted, .navy-card .muted { color: rgba(255,255,255,.75); }
+
+    .hero-welcome { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-bottom: 13px; }
+    .hero-welcome h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.03em; }
+    .hero-welcome p { margin: 5px 0 0; color: var(--muted); font-size: .84rem; }
+    .avatar { width: 46px; height: 46px; border-radius: 15px; background: #dbeafe; color: #1d4ed8; font-weight: 900; display: grid; place-items: center; }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .status-tile { border: 1px solid var(--line); border-radius: 15px; padding: 11px 12px; background: white; display: flex; align-items: center; gap: 10px; }
+    .status-icon { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 1rem; }
+    .status-icon.ok { color: var(--green); background: #ecfdf3; }
+    .status-icon.warn { color: var(--yellow); background: #fff7ed; }
+    .status-tile strong { font-size: .78rem; display: block; }
+    .status-tile small { color: var(--muted); font-size: .68rem; display: block; margin-top: 2px; }
+
+    .emergency-panel { text-align: center; padding: 20px 12px 18px; position: relative; overflow: hidden; }
+    .emergency-panel::after {
+      content: ""; position: absolute; width: 240px; height: 240px; border-radius: 50%;
+      right: -135px; top: -150px; background: rgba(215,25,32,.05); pointer-events: none;
+    }
+    .emergency-panel h3 { margin: 0 0 5px; font-size: 1rem; }
+    .emergency-panel > p { color: var(--muted); margin: 0 0 16px; font-size: .78rem; }
+    .hold-wrap {
+      --hold-angle: 0deg;
+      width: 212px; height: 212px; border-radius: 50%; margin: 0 auto 16px; padding: 9px;
+      background: conic-gradient(#ff9094 var(--hold-angle), #f9d8da 0deg);
+      box-shadow: 0 20px 44px rgba(215,25,32,.20);
+      position: relative; touch-action: none; user-select: none;
+    }
+    .hold-wrap::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: white; }
+    .emergency-button {
+      position: relative; z-index: 1; width: 100%; height: 100%; border-radius: 50%; border: 8px solid white;
+      background: radial-gradient(circle at 35% 28%, #f9575d 0%, var(--red) 45%, var(--red-dark) 100%);
+      color: white; box-shadow: inset 0 -14px 25px rgba(91,0,4,.22), 0 8px 22px rgba(215,25,32,.28);
+      display: grid; place-items: center; padding: 28px; text-align: center;
+      font-weight: 950; letter-spacing: .02em; line-height: 1.15; font-size: .98rem;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .emergency-button .sos { font-size: 2rem; letter-spacing: .08em; display: block; margin-bottom: 8px; }
+    .emergency-button.holding { transform: scale(.975); filter: brightness(.98); }
+    .hold-help { color: var(--muted); font-size: .72rem; line-height: 1.45; margin: 0 auto; max-width: 280px; }
+    .silent-row { margin-top: 13px; display: inline-flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 999px; background: #f8fafc; color: var(--navy); font-size: .76rem; font-weight: 800; }
+    .silent-row input { width: 18px; height: 18px; accent-color: var(--red); }
+
+    .active-banner { position: relative; overflow: hidden; }
+    .active-banner::after { content: "SOS"; position: absolute; right: -4px; bottom: -25px; font-size: 5rem; font-weight: 950; color: rgba(255,255,255,.08); }
+    .active-code { font-size: 1.55rem; font-weight: 950; letter-spacing: .04em; margin: 3px 0; }
+    .active-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .chip { border-radius: 999px; padding: 6px 9px; font-size: .68rem; font-weight: 850; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .chip.white { background: rgba(255,255,255,.15); color: white; border: 1px solid rgba(255,255,255,.18); }
+    .chip.red { background: #fff1f2; color: #a90f15; }
+    .chip.green { background: #ecfdf3; color: #08733b; }
+    .chip.yellow { background: #fff7ed; color: #9a4b04; }
+    .chip.blue { background: #eff6ff; color: #1d4ed8; }
+    .chip.gray { background: #f1f5f9; color: #475569; }
+    .chip.purple { background: #f5f3ff; color: #6d28d9; }
+
+
+
+    /* Escanea a tu conductor · demostración visual sin cámara ni geolocalización */
+    .driver-entry {
+      position: relative; overflow: hidden; color: white; border: 0;
+      background: linear-gradient(145deg, #071529 0%, #12345b 62%, #155e75 100%);
+      box-shadow: 0 16px 34px rgba(11,31,58,.18);
+    }
+    .driver-entry::after {
+      content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%;
+      right: -92px; top: -115px; background: rgba(255,255,255,.07); pointer-events: none;
+    }
+    .driver-entry-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; }
+    .driver-entry .eyebrow { color: #a5f3fc; }
+    .driver-entry h3 { margin: 0; font-size: 1.08rem; letter-spacing: -.02em; }
+    .driver-entry p { margin: 6px 0 0; color: rgba(255,255,255,.78); font-size: .75rem; line-height: 1.45; max-width: 430px; }
+    .driver-entry .btn { margin-top: 13px; background: white; color: var(--navy); }
+    .driver-entry-qr { width: 84px; height: 84px; padding: 7px; border-radius: 18px; background: white; box-shadow: 0 8px 24px rgba(0,0,0,.20); flex: 0 0 auto; }
+    .demo-qr-svg { width: 100%; height: 100%; display: block; }
+
+    .driver-demo-notice {
+      display: flex; align-items: flex-start; gap: 10px; margin-bottom: 13px; padding: 11px 12px;
+      border-radius: 14px; border: 1px solid #bae6fd; background: #f0f9ff; color: #075985;
+      font-size: .72rem; line-height: 1.45;
+    }
+    .driver-demo-notice strong { display: block; font-size: .76rem; color: #0c4a6e; margin-bottom: 2px; }
+    .driver-demo-icon { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: 0 0 auto; background: #e0f2fe; font-weight: 950; }
+
+    .driver-intro {
+      position: relative; overflow: hidden; padding: 20px; color: white; border: 0;
+      background: linear-gradient(150deg, #071529, #17365f 60%, #0e7490);
+    }
+    .driver-intro::after {
+      content: "QR"; position: absolute; right: 10px; bottom: -30px; font-size: 7rem; font-weight: 950;
+      color: rgba(255,255,255,.055); letter-spacing: -.08em; pointer-events: none;
+    }
+    .driver-intro-content { position: relative; z-index: 1; display: grid; gap: 16px; }
+    .driver-intro-copy h3 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
+    .driver-intro-copy p { margin: 7px 0 0; color: rgba(255,255,255,.77); font-size: .78rem; line-height: 1.5; max-width: 620px; }
+    .driver-intro-visual { display: grid; place-items: center; }
+    .driver-intro-qr { width: 160px; height: 160px; padding: 12px; background: white; border-radius: 25px; box-shadow: 0 16px 40px rgba(0,0,0,.25); transform: rotate(1deg); }
+    .demo-badge {
+      width: fit-content; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 9px;
+      background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.18); color: #cffafe;
+      font-size: .62rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px;
+    }
+
+    .driver-steps { display: grid; gap: 9px; counter-reset: driverstep; }
+    .driver-step { counter-increment: driverstep; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; padding: 11px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .driver-step::before { content: counter(driverstep); width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: #eff6ff; color: #1d4ed8; font-weight: 950; font-size: .75rem; }
+    .driver-step strong { display: block; font-size: .77rem; }
+    .driver-step small { display: block; margin-top: 3px; color: var(--muted); font-size: .66rem; line-height: 1.4; }
+
+    .sample-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sample-tab {
+      min-height: 66px; border: 1px solid var(--line); border-radius: 13px; background: white; color: var(--navy);
+      padding: 9px 6px; display: grid; place-items: center; gap: 4px; font-size: .67rem; font-weight: 850; text-align: center;
+    }
+    .sample-tab .sample-icon { font-size: 1.25rem; }
+    .sample-tab.active { color: #075985; background: #ecfeff; border-color: #67e8f9; box-shadow: 0 0 0 2px rgba(6,182,212,.08); }
+
+    .scanner-panel { padding: 14px; background: #07111f; border: 0; color: white; }
+    .scanner-screen {
+      min-height: 390px; position: relative; overflow: hidden; border-radius: 18px; display: grid; place-items: center;
+      background:
+        radial-gradient(circle at 18% 23%, rgba(34,211,238,.12), transparent 24%),
+        radial-gradient(circle at 82% 76%, rgba(59,130,246,.14), transparent 26%),
+        linear-gradient(155deg, #0f2439 0%, #07111f 58%, #020617 100%);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    .scanner-screen::before {
+      content: ""; position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px);
+      pointer-events: none;
+    }
+    .scanner-top-label { position: absolute; left: 12px; right: 12px; top: 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .58rem; letter-spacing: .06em; color: rgba(255,255,255,.68); font-weight: 850; text-transform: uppercase; }
+    .scanner-top-label span:last-child { color: #67e8f9; }
+    .scan-frame { width: min(68vw, 245px); height: min(68vw, 245px); max-width: 245px; max-height: 245px; position: relative; display: grid; place-items: center; }
+    .scan-frame .driver-intro-qr { width: 82%; height: 82%; padding: 10px; border-radius: 20px; opacity: .93; transform: none; box-shadow: 0 10px 34px rgba(0,0,0,.34); }
+    .scan-corner { position: absolute; width: 44px; height: 44px; border-color: #22d3ee; border-style: solid; filter: drop-shadow(0 0 5px rgba(34,211,238,.45)); }
+    .scan-corner.tl { left: 0; top: 0; border-width: 4px 0 0 4px; border-radius: 12px 0 0 0; }
+    .scan-corner.tr { right: 0; top: 0; border-width: 4px 4px 0 0; border-radius: 0 12px 0 0; }
+    .scan-corner.bl { left: 0; bottom: 0; border-width: 0 0 4px 4px; border-radius: 0 0 0 12px; }
+    .scan-corner.br { right: 0; bottom: 0; border-width: 0 4px 4px 0; border-radius: 0 0 12px 0; }
+    .scan-line { position: absolute; left: 8px; right: 8px; height: 2px; top: 12%; background: linear-gradient(90deg, transparent, #67e8f9 18%, #22d3ee 50%, #67e8f9 82%, transparent); box-shadow: 0 0 12px rgba(34,211,238,.9); animation: driverScanLine 2.3s ease-in-out infinite; }
+    .scanner-bottom-copy { position: absolute; left: 20px; right: 20px; bottom: 18px; text-align: center; color: rgba(255,255,255,.76); font-size: .68rem; line-height: 1.4; }
+    @keyframes driverScanLine { 0%,100% { top: 12%; opacity: .55; } 50% { top: 86%; opacity: 1; } }
+
+    .driver-profile-card { padding: 0; overflow: hidden; }
+    .driver-profile-head { padding: 18px; color: white; background: linear-gradient(145deg, #071529, #17365f 62%, #0e7490); }
+    .driver-profile-row { display: grid; grid-template-columns: auto 1fr; gap: 13px; align-items: center; }
+    .driver-avatar { width: 70px; height: 70px; border-radius: 22px; display: grid; place-items: center; flex: 0 0 auto; background: linear-gradient(145deg, #e0f2fe, #a5f3fc); color: #0c4a6e; border: 3px solid rgba(255,255,255,.65); font-size: 1.25rem; font-weight: 950; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+    .driver-name { margin: 0; font-size: 1.04rem; letter-spacing: -.02em; }
+    .driver-sub { margin: 4px 0 0; color: rgba(255,255,255,.72); font-size: .7rem; line-height: 1.35; }
+    .verified-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 6px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: .64rem; font-weight: 900; }
+    .driver-score { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .driver-score .chip { background: rgba(255,255,255,.12); color: white; border: 1px solid rgba(255,255,255,.14); }
+    .driver-profile-body { padding: 16px; }
+    .driver-data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .driver-data { padding: 10px 11px; border-radius: 13px; border: 1px solid #e8eef5; background: #f8fafc; min-width: 0; }
+    .driver-data span { display: block; color: var(--muted); font-size: .58rem; font-weight: 850; text-transform: uppercase; letter-spacing: .055em; }
+    .driver-data strong { display: block; margin-top: 5px; color: var(--navy); font-size: .72rem; line-height: 1.35; overflow-wrap: anywhere; }
+    .driver-status-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 14px; background: #ecfdf3; border: 1px solid #bbf7d0; color: #166534; margin-bottom: 12px; }
+    .driver-status-row strong { display: block; font-size: .78rem; }
+    .driver-status-row small { display: block; margin-top: 2px; font-size: .62rem; color: #15803d; }
+    .vehicle-card { margin-top: 13px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: white; }
+    .vehicle-head { display: flex; align-items: center; gap: 10px; padding: 12px 13px; background: #f8fafc; border-bottom: 1px solid var(--line); }
+    .vehicle-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #e0f2fe; color: #075985; font-size: 1.1rem; }
+    .vehicle-head strong { display: block; font-size: .8rem; }
+    .vehicle-head small { display: block; margin-top: 2px; color: var(--muted); font-size: .64rem; }
+    .vehicle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .vehicle-item { padding: 10px 12px; border-bottom: 1px solid #eef2f7; min-width: 0; }
+    .vehicle-item:nth-child(odd) { border-right: 1px solid #eef2f7; }
+    .vehicle-item span { display: block; color: var(--muted); font-size: .56rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+    .vehicle-item strong { display: block; margin-top: 4px; font-size: .69rem; line-height: 1.35; overflow-wrap: anywhere; }
+    .driver-privacy-note { margin-top: 12px; padding: 11px 12px; border-radius: 13px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: .65rem; line-height: 1.45; }
+    .driver-privacy-note strong { display: block; margin-bottom: 2px; font-size: .7rem; }
+
+    @media (min-width: 760px) {
+      .driver-intro-content { grid-template-columns: 1.25fr .75fr; align-items: center; }
+      .driver-intro-qr { width: 190px; height: 190px; }
+      .driver-page-grid { display: grid; grid-template-columns: minmax(320px,.8fr) minmax(420px,1.2fr); gap: 13px; align-items: start; }
+      .scanner-screen { min-height: 500px; }
+      .driver-data-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 390px) {
+      .driver-entry-grid { grid-template-columns: 1fr; }
+      .driver-entry-qr { display: none; }
+      .sample-tabs { gap: 6px; }
+      .sample-tab { font-size: .61rem; padding: 8px 4px; }
+      .driver-data-grid { grid-template-columns: 1fr; }
+      .vehicle-grid { grid-template-columns: 1fr; }
+      .vehicle-item:nth-child(odd) { border-right: 0; }
+    }
+
+    .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .type-btn {
+      border: 1px solid var(--line); background: white; border-radius: 14px; padding: 11px 6px;
+      color: var(--navy); min-height: 76px; font-size: .7rem; font-weight: 800; line-height: 1.2;
+      display: grid; place-items: center; gap: 5px;
+    }
+    .type-btn .type-icon { font-size: 1.35rem; }
+    .type-btn.selected { border-color: var(--red); background: var(--red-soft); color: #a90f15; box-shadow: 0 0 0 2px rgba(215,25,32,.08); }
+
+    .map-card { padding: 0; overflow: hidden; }
+    .map-toolbar { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); }
+    .map-toolbar strong { font-size: .84rem; }
+    .map-toolbar small { color: var(--muted); font-size: .68rem; }
+    .map-canvas {
+      height: 270px; position: relative; overflow: hidden;
+      background:
+        linear-gradient(25deg, transparent 48%, rgba(255,255,255,.95) 49%, rgba(255,255,255,.95) 52%, transparent 53%) 0 0 / 145px 145px,
+        linear-gradient(115deg, transparent 47%, rgba(255,255,255,.85) 48%, rgba(255,255,255,.85) 51%, transparent 52%) 15px 20px / 190px 170px,
+        repeating-linear-gradient(0deg, transparent 0 38px, rgba(86,140,113,.08) 39px 40px),
+        repeating-linear-gradient(90deg, transparent 0 42px, rgba(86,140,113,.08) 43px 44px),
+        #dcefe5;
+    }
+    .map-canvas::before {
+      content: ""; position: absolute; width: 130%; height: 48px; left: -15%; top: 48%; transform: rotate(-12deg);
+      background: #d7e4ed; border: 10px solid rgba(255,255,255,.85); box-shadow: 0 0 0 1px rgba(100,116,139,.12);
+    }
+    .map-canvas::after {
+      content: "NUEVO CHIMBOTE"; position: absolute; left: 16px; bottom: 13px; color: rgba(11,31,58,.42);
+      letter-spacing: .18em; font-size: .62rem; font-weight: 950;
+    }
+    .map-marker {
+      position: absolute; z-index: 4; transform: translate(-50%, -50%); border: 0; background: transparent; padding: 0;
+      display: grid; place-items: center;
+    }
+    .map-marker .pin {
+      width: 31px; height: 31px; border-radius: 50% 50% 50% 8px; transform: rotate(-45deg);
+      display: grid; place-items: center; color: white; border: 3px solid white; box-shadow: 0 5px 15px rgba(11,31,58,.24);
+    }
+    .map-marker .pin span { transform: rotate(45deg); font-size: .72rem; font-weight: 900; }
+    .map-marker.alert .pin { background: var(--red); animation: pulsePin 1.8s infinite; }
+    .map-marker.unit .pin { background: var(--blue); border-radius: 10px; transform: rotate(0deg); }
+    .map-marker.unit .pin span { transform: none; }
+    .map-marker.camera .pin { width: 18px; height: 18px; background: var(--navy); border-radius: 6px; transform: none; border-width: 2px; }
+    .map-marker.camera .pin span { transform: none; font-size: .5rem; }
+    .marker-label { position: absolute; top: 33px; white-space: nowrap; background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font-size: .58rem; font-weight: 850; color: var(--navy); box-shadow: 0 3px 10px rgba(11,31,58,.10); }
+    .map-legend { position: absolute; top: 10px; right: 10px; z-index: 6; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); border: 1px solid rgba(219,227,237,.9); padding: 7px 8px; border-radius: 10px; display: grid; gap: 4px; font-size: .58rem; color: #334155; }
+    .map-legend span { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); display: inline-block; }
+    .dot.blue { background: var(--blue); }
+    .dot.navy { background: var(--navy); }
+    @keyframes pulsePin { 0%,100% { box-shadow: 0 5px 15px rgba(0,0,0,.22), 0 0 0 0 rgba(255,212,0,.30); } 50% { box-shadow: 0 5px 15px rgba(0,0,0,.22), 0 0 0 9px rgba(255,212,0,0); } }
+
+    .timeline { position: relative; display: grid; gap: 0; }
+    .timeline-item { display: grid; grid-template-columns: 30px 1fr; gap: 9px; min-height: 58px; }
+    .timeline-rail { position: relative; display: grid; justify-items: center; }
+    .timeline-rail::after { content: ""; position: absolute; top: 23px; bottom: -2px; width: 2px; background: var(--line); }
+    .timeline-item:last-child .timeline-rail::after { display: none; }
+    .timeline-dot { width: 18px; height: 18px; border-radius: 50%; background: #cbd5e1; border: 4px solid #f8fafc; box-shadow: 0 0 0 1px #cbd5e1; margin-top: 2px; z-index: 2; }
+    .timeline-item.done .timeline-dot { background: var(--green); box-shadow: 0 0 0 1px var(--green); }
+    .timeline-item.current .timeline-dot { background: var(--red); box-shadow: 0 0 0 1px var(--red), 0 0 0 5px rgba(215,25,32,.09); }
+    .timeline-content { padding-bottom: 13px; }
+    .timeline-content strong { display: block; font-size: .78rem; }
+    .timeline-content small { color: var(--muted); font-size: .67rem; line-height: 1.35; display: block; margin-top: 3px; }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .quick-action { border: 1px solid var(--line); background: white; border-radius: 14px; padding: 12px 8px; min-height: 76px; color: var(--navy); font-size: .7rem; font-weight: 850; display: grid; place-items: center; gap: 5px; text-align: center; }
+    .quick-action span:first-child { font-size: 1.3rem; }
+
+    .cancel-box { border: 1px solid #fed7aa; background: #fff7ed; border-radius: 15px; padding: 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .cancel-box strong { font-size: .78rem; display: block; color: #9a4b04; }
+    .cancel-box small { color: #a16207; font-size: .67rem; display: block; margin-top: 3px; }
+
+    .chat { display: grid; gap: 8px; max-height: 250px; overflow-y: auto; padding: 4px 2px 8px; }
+    .message { max-width: 84%; padding: 9px 11px; border-radius: 13px; font-size: .75rem; line-height: 1.4; }
+    .message.me { justify-self: end; background: var(--navy); color: white; border-bottom-right-radius: 4px; }
+    .message.them { justify-self: start; background: #eef2f7; color: var(--text); border-bottom-left-radius: 4px; }
+    .message small { display: block; opacity: .65; font-size: .58rem; margin-top: 4px; }
+    .chat-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .chat-form .input { min-height: 42px; }
+
+    .list { display: grid; gap: 9px; }
+    .list-item { border: 1px solid var(--line); background: white; border-radius: 15px; padding: 12px; }
+    .list-item.clickable { cursor: pointer; transition: border-color .2s, transform .15s, box-shadow .2s; }
+    .list-item.clickable:hover { border-color: #b9c6d8; box-shadow: 0 7px 20px rgba(11,31,58,.07); }
+    .list-item.selected { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,.10); }
+    .list-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .list-title { font-weight: 900; font-size: .82rem; margin: 0; }
+    .list-sub { color: var(--muted); font-size: .68rem; margin: 4px 0 0; line-height: 1.4; }
+    .list-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .priority-bar { width: 5px; border-radius: 999px; align-self: stretch; background: #94a3b8; }
+    .priority-bar.critical { background: #7f1d1d; }
+    .priority-bar.high { background: var(--red); }
+    .priority-bar.medium { background: var(--yellow); }
+    .priority-bar.low { background: var(--green); }
+
+    .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .metric { border: 1px solid var(--line); background: white; border-radius: 16px; padding: 13px; }
+    .metric .metric-label { color: var(--muted); font-size: .68rem; font-weight: 750; }
+    .metric .metric-value { font-size: 1.45rem; font-weight: 950; letter-spacing: -.04em; margin-top: 5px; }
+    .metric .metric-change { font-size: .62rem; color: var(--green); margin-top: 3px; }
+
+    .desktop-grid { display: grid; gap: 13px; }
+    .detail-grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+    .detail-row { padding: 10px 11px; border-radius: 12px; background: #f8fafc; border: 1px solid #eef2f7; }
+    .detail-row dt { color: var(--muted); font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+    .detail-row dd { margin: 4px 0 0; font-weight: 800; font-size: .75rem; overflow-wrap: anywhere; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .section-divider { height: 1px; background: var(--line); margin: 14px 0; }
+
+    .bar-list { display: grid; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: minmax(95px, 1fr) 2fr 30px; gap: 8px; align-items: center; font-size: .7rem; }
+    .bar-track { height: 9px; border-radius: 999px; background: #e9eef5; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: inherit; background: var(--navy-2); }
+    .bar-fill.red { background: var(--red); }
+
+    .unit-state-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .unit-state-btn { border: 1px solid var(--line); background: white; border-radius: 13px; padding: 10px; font-weight: 800; color: var(--navy); font-size: .75rem; }
+    .unit-state-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+
+    .camera-sim { height: 230px; background: #06111f; border-radius: 15px; position: relative; overflow: hidden; color: #d1fae5; display: grid; place-items: center; }
+    .camera-sim::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 4px); animation: scan 8s linear infinite; }
+    .camera-sim::after { content: "SIMULACIÓN · SIN SEÑAL VMS"; position: absolute; left: 12px; top: 10px; font-size: .6rem; letter-spacing: .08em; }
+    .camera-cross { width: 90px; height: 90px; border: 1px solid rgba(209,250,229,.35); border-radius: 50%; position: relative; }
+    .camera-cross::before, .camera-cross::after { content: ""; position: absolute; background: rgba(209,250,229,.35); }
+    .camera-cross::before { width: 120px; height: 1px; left: -15px; top: 44px; }
+    .camera-cross::after { height: 120px; width: 1px; top: -15px; left: 44px; }
+    @keyframes scan { from { transform: translateY(-12px); } to { transform: translateY(12px); } }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      min-height: calc(68px + var(--safe-bottom)); padding: 7px 8px calc(7px + var(--safe-bottom));
+      background: rgba(255,255,255,.96); backdrop-filter: blur(16px); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(var(--nav-count, 4), 1fr); box-shadow: 0 -8px 28px rgba(11,31,58,.08);
+    }
+    .nav-btn { border: 0; background: transparent; color: #758399; border-radius: 13px; padding: 6px 4px; font-size: .61rem; font-weight: 800; display: grid; place-items: center; gap: 3px; }
+    .nav-btn .nav-icon { width: 22px; height: 22px; display: grid; place-items: center; font-size: 1.1rem; }
+    .nav-btn.active { color: var(--red); background: var(--red-soft); }
+    body[data-role="operator"] .nav-btn.active,
+    body[data-role="supervisor"] .nav-btn.active,
+    body[data-role="unit"] .nav-btn.active { color: var(--blue); background: #eff6ff; }
+
+    .modal-host { position: fixed; inset: 0; z-index: 100; display: none; }
+    .modal-host.open { display: block; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(4,13,26,.62); backdrop-filter: blur(4px); }
+    .modal {
+      position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: min(100%, 580px); max-height: 88vh; overflow-y: auto;
+      background: white; border-radius: 26px 26px 0 0; padding: 18px 18px calc(18px + var(--safe-bottom));
+      box-shadow: 0 -24px 70px rgba(0,0,0,.25);
+    }
+    .modal-handle { width: 48px; height: 5px; background: #d7dee8; border-radius: 999px; margin: 0 auto 16px; }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+    .modal-head h3 { margin: 0; font-size: 1.1rem; }
+    .modal-head p { margin: 4px 0 0; color: var(--muted); font-size: .76rem; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--line); background: white; display: grid; place-items: center; font-weight: 900; color: var(--navy); }
+
+    .toast-stack { position: fixed; z-index: 150; left: 12px; right: 12px; top: calc(74px + var(--safe-top)); display: grid; justify-items: center; pointer-events: none; }
+    .toast { width: min(100%, 420px); background: #071529; color: white; border-radius: 14px; padding: 11px 13px; box-shadow: var(--shadow); display: flex; gap: 9px; align-items: flex-start; animation: toastIn .25s ease; font-size: .76rem; line-height: 1.4; }
+    .toast + .toast { margin-top: 8px; }
+    .toast.error { background: #7f1d1d; }
+    .toast.success { background: #065f46; }
+    @keyframes toastIn { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .empty { text-align: center; padding: 28px 16px; color: var(--muted); }
+    .empty .empty-icon { font-size: 2.2rem; margin-bottom: 9px; }
+    .empty strong { display: block; color: var(--navy); margin-bottom: 5px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .72rem; }
+    .tiny { font-size: .63rem; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mb-0 { margin-bottom: 0; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .nowrap { white-space: nowrap; }
+
+    @media (min-width: 760px) {
+      .main-view { padding: 20px 22px 30px; }
+      .app-shell { padding-bottom: 24px; padding-left: 88px; }
+      .bottom-nav {
+        top: calc(66px + var(--safe-top)); bottom: 0; right: auto; width: 80px; min-height: 0;
+        grid-template-columns: 1fr; grid-auto-rows: 72px; align-content: start; padding: 14px 8px;
+        border-top: 0; border-right: 1px solid var(--line);
+      }
+      .nav-btn { min-height: 64px; }
+      .desktop-grid.two { grid-template-columns: minmax(310px, .85fr) minmax(420px, 1.4fr); }
+      .desktop-grid.three { grid-template-columns: minmax(240px, .7fr) minmax(420px, 1.35fr) minmax(300px, .95fr); }
+      .metric-grid { grid-template-columns: repeat(4, 1fr); }
+      .map-canvas { height: 390px; }
+      .type-grid { grid-template-columns: repeat(5, 1fr); }
+      .modal { top: 50%; bottom: auto; transform: translate(-50%, -50%); border-radius: 26px; max-height: 86vh; }
+      .hero-welcome { margin-top: 4px; }
+    }
+
+    @media (min-width: 1100px) {
+      .main-view { padding: 24px 28px 36px; }
+      .topbar { padding-left: 22px; padding-right: 22px; }
+      .desktop-grid.central { grid-template-columns: 360px minmax(480px, 1fr) 390px; align-items: start; }
+      .sticky-panel { position: sticky; top: calc(84px + var(--safe-top)); }
+    }
+
+    @media (max-width: 380px) {
+      .topbar-title small { display: none; }
+      .role-select { max-width: 102px; }
+      .net-pill span { display: none; }
+      .type-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .hold-wrap { width: 194px; height: 194px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+
+    @media print {
+      .topbar, .bottom-nav, .btn, .net-pill, .role-select { display: none !important; }
+      .app-shell { padding: 0; }
+      .main-view { width: 100%; padding: 0; }
+      .card { break-inside: avoid; box-shadow: none; }
+    }
+
+
+    /* =========================================================
+       TEMA INSTITUCIONAL AMARILLO Y NEGRO
+       Mantiene todas las funciones; modifica únicamente la vista.
+       ========================================================= */
+    :root {
+      --red: #ffd400;
+      --red-dark: #caa800;
+      --red-soft: #fff6b8;
+      --sos-red: #d71920;
+      --sos-red-dark: #970b10;
+      --sos-red-light: #f45358;
+      --navy: #111111;
+      --navy-2: #292929;
+      --blue: #111111;
+      --green: #2f684d;
+      --yellow: #ffd400;
+      --purple: #111111;
+      --bg: #f4f1e6;
+      --surface: #fffdf5;
+      --surface-2: #fff8d4;
+      --text: #111111;
+      --muted: #625f53;
+      --line: #e5d16a;
+      --shadow: 0 14px 40px rgba(0, 0, 0, .16);
+      color-scheme: light;
+    }
+
+    html { background: #111111; }
+    body {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255, 212, 0, .12), transparent 28%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline-color: rgba(255, 212, 0, .78);
+    }
+
+    .auth-screen {
+      background:
+        radial-gradient(circle at 82% 10%, rgba(255, 212, 0, .42), transparent 30%),
+        radial-gradient(circle at 8% 88%, rgba(255, 212, 0, .18), transparent 32%),
+        linear-gradient(145deg, #050505 0%, #111111 56%, #2a2500 100%);
+    }
+    .auth-card {
+      background: rgba(255, 253, 245, .98);
+      border-color: rgba(255, 212, 0, .75);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .42);
+    }
+    .brand-mark {
+      color: #111111;
+      background: linear-gradient(145deg, #ffe55c, #ffd400 56%, #e8bd00);
+      box-shadow: 0 10px 28px rgba(255, 212, 0, .30);
+      border: 1px solid rgba(17, 17, 17, .14);
+    }
+    .brand-mark svg path:last-child { stroke: #111111; }
+    .security-message {
+      background: #fff5ad;
+      color: #111111;
+      border-color: #ffd400;
+    }
+
+    .field label { color: #39372f; }
+    .input, .select, .textarea {
+      border-color: #ded08a;
+      background: #ffffff;
+      color: #111111;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: #c6a400;
+      box-shadow: 0 0 0 3px rgba(255, 212, 0, .25);
+    }
+
+    .btn-primary {
+      background: #111111;
+      color: #ffd400;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .24);
+    }
+    .btn-danger {
+      background: #ffd400;
+      color: #111111;
+      box-shadow: 0 8px 24px rgba(255, 212, 0, .28);
+    }
+    .btn-success {
+      background: #111111;
+      color: #ffd400;
+    }
+    .btn-warning {
+      background: #fff2a0;
+      color: #111111;
+      border-color: #ffd400;
+    }
+    .btn-outline {
+      background: #fffdf5;
+      color: #111111;
+      border-color: #111111;
+    }
+    .btn-ghost { color: #111111; }
+    .btn:hover { filter: brightness(.97); }
+
+    .topbar {
+      background: rgba(17, 17, 17, .97);
+      border-bottom-color: rgba(255, 212, 0, .72);
+      box-shadow: 0 7px 24px rgba(0, 0, 0, .18);
+    }
+    .topbar-title strong { color: #ffd400; }
+    .topbar-title small { color: rgba(255, 255, 255, .72); }
+    .role-select {
+      background: #ffd400;
+      color: #111111;
+      border-color: #ffd400;
+    }
+    .net-pill.online {
+      color: #111111;
+      background: #ffd400;
+    }
+    .net-pill.offline {
+      color: #ffd400;
+      background: #111111;
+      border: 1px solid #ffd400;
+    }
+    .net-pill::before { box-shadow: 0 0 0 3px rgba(255, 212, 0, .20); }
+
+    .eyebrow { color: #8a7000; }
+    .card {
+      background: var(--surface);
+      border-color: var(--line);
+      box-shadow: 0 5px 18px rgba(0, 0, 0, .07);
+    }
+    .soft-card { background: var(--surface-2); }
+    .red-card {
+      color: #111111;
+      background: linear-gradient(145deg, #ffe45a 0%, #ffd400 62%, #e5ba00 100%);
+      border: 1px solid #caa800;
+    }
+    .navy-card {
+      color: #ffffff;
+      background: linear-gradient(145deg, #050505, #111111 64%, #2a2500);
+      border: 1px solid rgba(255, 212, 0, .58);
+    }
+    .red-card .muted { color: rgba(17, 17, 17, .70); }
+    .navy-card .muted { color: rgba(255, 255, 255, .72); }
+    .red-card .chip.white {
+      color: #111111;
+      background: rgba(17, 17, 17, .10);
+      border-color: rgba(17, 17, 17, .16);
+    }
+    .navy-card .chip.white {
+      color: #ffd400;
+      background: rgba(255, 212, 0, .09);
+      border-color: rgba(255, 212, 0, .25);
+    }
+
+    .avatar {
+      background: #ffd400;
+      color: #111111;
+      border: 1px solid #caa800;
+    }
+    .status-tile { background: #fffdf5; }
+    .status-icon.ok,
+    .status-icon.warn {
+      color: #111111;
+      background: #ffd400;
+    }
+
+    .emergency-panel::after { background: rgba(255, 212, 0, .16); }
+    .hold-wrap {
+      background: conic-gradient(#111111 var(--hold-angle), #fff2a0 0deg);
+      box-shadow: 0 20px 44px rgba(255, 212, 0, .24);
+    }
+    .hold-wrap::before { background: #fffdf5; }
+    /* El rojo queda reservado exclusivamente para el botón principal SOS. */
+    .emergency-button {
+      color: #ffffff;
+      border-color: #111111;
+      background: radial-gradient(circle at 35% 28%, var(--sos-red-light) 0%, var(--sos-red) 47%, var(--sos-red-dark) 100%);
+      box-shadow: inset 0 -14px 25px rgba(73, 0, 4, .30), 0 10px 26px rgba(0, 0, 0, .28);
+    }
+    .emergency-button .sos {
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, .28);
+    }
+    .silent-row {
+      background: #111111;
+      color: #ffd400;
+      border: 1px solid #ffd400;
+    }
+    .silent-row input { accent-color: #ffd400; }
+    .active-banner::after { color: rgba(17, 17, 17, .08); }
+
+    .chip.red,
+    .chip.yellow,
+    .chip.blue,
+    .chip.purple {
+      background: #fff2a0;
+      color: #111111;
+      border: 1px solid #ead05a;
+    }
+    .chip.green {
+      background: #fff8d4;
+      color: #111111;
+      border: 1px solid #dfca68;
+    }
+    .chip.gray {
+      background: #eeeeea;
+      color: #333333;
+    }
+
+    .driver-entry {
+      color: #ffffff;
+      background: linear-gradient(145deg, #050505 0%, #111111 62%, #332b00 100%);
+      border: 1px solid rgba(255, 212, 0, .72);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, .24);
+    }
+    .driver-entry::after { background: rgba(255, 212, 0, .13); }
+    .driver-entry .eyebrow { color: #ffd400; }
+    .driver-entry p { color: rgba(255, 255, 255, .74); }
+    .driver-entry .btn {
+      background: #ffd400;
+      color: #111111;
+      border: 1px solid #ffd400;
+    }
+    .driver-entry-qr {
+      background: #fffdf5;
+      border: 3px solid #ffd400;
+    }
+    .driver-demo-notice {
+      border-color: #ffd400;
+      background: #fff6b8;
+      color: #111111;
+    }
+    .driver-demo-notice strong { color: #111111; }
+    .driver-demo-icon {
+      background: #ffd400;
+      color: #111111;
+    }
+    .driver-intro {
+      color: #ffffff;
+      background: linear-gradient(150deg, #050505, #111111 60%, #332b00);
+      border: 1px solid rgba(255, 212, 0, .72);
+    }
+    .driver-intro::after { color: rgba(255, 212, 0, .08); }
+    .driver-intro-copy p { color: rgba(255, 255, 255, .75); }
+    .demo-badge {
+      background: rgba(255, 212, 0, .12);
+      border-color: rgba(255, 212, 0, .38);
+      color: #ffd400;
+    }
+    .driver-intro-qr { border: 4px solid #ffd400; }
+    .driver-step { background: #fffdf5; }
+    .driver-step::before {
+      background: #ffd400;
+      color: #111111;
+    }
+    .sample-tab {
+      background: #fffdf5;
+      color: #111111;
+    }
+    .sample-tab.active {
+      color: #111111;
+      background: #ffd400;
+      border-color: #111111;
+      box-shadow: 0 0 0 2px rgba(255, 212, 0, .25);
+    }
+    .scanner-panel {
+      background: #080808;
+      color: #ffffff;
+      border: 1px solid #ffd400;
+    }
+    .scanner-screen {
+      background:
+        radial-gradient(circle at 18% 23%, rgba(255, 212, 0, .16), transparent 25%),
+        radial-gradient(circle at 82% 76%, rgba(255, 212, 0, .10), transparent 28%),
+        linear-gradient(155deg, #252000 0%, #111111 48%, #030303 100%);
+      border-color: rgba(255, 212, 0, .38);
+    }
+    .scanner-top-label span:last-child { color: #ffd400; }
+    .scan-corner {
+      border-color: #ffd400;
+      filter: drop-shadow(0 0 5px rgba(255, 212, 0, .60));
+    }
+    .scan-line {
+      background: linear-gradient(90deg, transparent, #fff28a 18%, #ffd400 50%, #fff28a 82%, transparent);
+      box-shadow: 0 0 12px rgba(255, 212, 0, .92);
+    }
+    .driver-profile-head {
+      color: #ffffff;
+      background: linear-gradient(145deg, #050505, #111111 64%, #332b00);
+      border-bottom: 3px solid #ffd400;
+    }
+    .driver-avatar {
+      background: linear-gradient(145deg, #fff28a, #ffd400);
+      color: #111111;
+      border-color: #fff8d4;
+    }
+    .verified-pill {
+      background: #ffd400;
+      color: #111111;
+    }
+    .driver-score .chip {
+      background: rgba(255, 212, 0, .10);
+      color: #ffd400;
+      border-color: rgba(255, 212, 0, .30);
+    }
+    .driver-data {
+      border-color: #eadb91;
+      background: #fffaf0;
+    }
+    .driver-data strong { color: #111111; }
+    .driver-status-row {
+      background: #fff2a0;
+      border-color: #ffd400;
+      color: #111111;
+    }
+    .driver-status-row small { color: #5c4d00; }
+    .vehicle-card { background: #fffdf5; }
+    .vehicle-head { background: #fff8d4; }
+    .vehicle-icon {
+      background: #ffd400;
+      color: #111111;
+    }
+    .driver-privacy-note {
+      background: #fff2a0;
+      border-color: #ffd400;
+      color: #111111;
+    }
+
+    .type-btn,
+    .quick-action,
+    .unit-state-btn,
+    .list-item,
+    .metric {
+      background: #fffdf5;
+      color: #111111;
+    }
+    .type-btn.selected {
+      border-color: #111111;
+      background: #ffd400;
+      color: #111111;
+      box-shadow: 0 0 0 2px rgba(255, 212, 0, .26);
+    }
+    .map-canvas {
+      background:
+        linear-gradient(25deg, transparent 48%, rgba(255,255,255,.94) 49%, rgba(255,255,255,.94) 52%, transparent 53%) 0 0 / 145px 145px,
+        linear-gradient(115deg, transparent 47%, rgba(255,255,255,.84) 48%, rgba(255,255,255,.84) 51%, transparent 52%) 15px 20px / 190px 170px,
+        repeating-linear-gradient(0deg, transparent 0 38px, rgba(134,110,0,.08) 39px 40px),
+        repeating-linear-gradient(90deg, transparent 0 42px, rgba(134,110,0,.08) 43px 44px),
+        #efe8bd;
+    }
+    .map-canvas::after { color: rgba(17,17,17,.42); }
+    .map-marker .pin { color: #111111; border-color: #fffdf5; }
+    .map-marker.alert .pin { background: #ffd400; }
+    .map-marker.unit .pin { background: #111111; color: #ffd400; }
+    .map-marker.camera .pin { background: #ffd400; color: #111111; }
+    .map-legend { color: #111111; border-color: #dcc95e; }
+    .dot { background: #ffd400; }
+    .dot.blue { background: #111111; }
+    .dot.navy { background: #8a7000; }
+
+    .timeline-item.current .timeline-dot {
+      background: #ffd400;
+      box-shadow: 0 0 0 1px #b99700, 0 0 0 5px rgba(255, 212, 0, .22);
+    }
+    .timeline-item.done .timeline-dot {
+      background: #111111;
+      box-shadow: 0 0 0 1px #111111;
+    }
+    .cancel-box {
+      border-color: #ffd400;
+      background: #fff2a0;
+    }
+    .cancel-box strong,
+    .cancel-box small { color: #111111; }
+    .message.me {
+      background: #111111;
+      color: #ffd400;
+    }
+    .message.them {
+      background: #fff2a0;
+      color: #111111;
+    }
+    .list-item.clickable:hover { border-color: #111111; }
+    .list-item.selected {
+      border-color: #111111;
+      box-shadow: 0 0 0 2px rgba(255, 212, 0, .38);
+    }
+    .priority-bar.critical { background: #111111; }
+    .priority-bar.high { background: #ffd400; }
+    .priority-bar.medium { background: #b99800; }
+    .priority-bar.low { background: #777264; }
+    .metric .metric-change { color: #7a6500; }
+    .detail-row {
+      background: #fffaf0;
+      border-color: #eee0a0;
+    }
+    .bar-track { background: #eee6bd; }
+    .bar-fill { background: #111111; }
+    .bar-fill.red { background: #ffd400; }
+    .unit-state-btn.active {
+      background: #111111;
+      color: #ffd400;
+      border-color: #111111;
+    }
+    .camera-sim {
+      background: #080808;
+      color: #ffd400;
+      border: 1px solid #ffd400;
+    }
+    .camera-cross { border-color: rgba(255, 212, 0, .42); }
+    .camera-cross::before,
+    .camera-cross::after { background: rgba(255, 212, 0, .42); }
+
+    .bottom-nav {
+      background: rgba(17, 17, 17, .97);
+      border-top-color: rgba(255, 212, 0, .72);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, .18);
+    }
+    .nav-btn { color: rgba(255, 255, 255, .68); }
+    .nav-btn.active,
+    body[data-role="operator"] .nav-btn.active,
+    body[data-role="supervisor"] .nav-btn.active,
+    body[data-role="unit"] .nav-btn.active {
+      color: #111111;
+      background: #ffd400;
+    }
+
+    .modal-backdrop { background: rgba(0, 0, 0, .72); }
+    .modal { background: #fffdf5; }
+    .modal-handle { background: #d0b900; }
+    .icon-btn {
+      background: #fffdf5;
+      color: #111111;
+      border-color: #111111;
+    }
+    .toast {
+      background: #111111;
+      color: #ffd400;
+      border: 1px solid #ffd400;
+    }
+    .toast.error {
+      background: #111111;
+      color: #ffd400;
+    }
+    .toast.success {
+      background: #ffd400;
+      color: #111111;
+      border-color: #111111;
+    }
+    .empty strong { color: #111111; }
+
+    @media (min-width: 760px) {
+      .bottom-nav { border-right-color: rgba(255, 212, 0, .72); }
+    }
+
+
+    /* =========================================================
+       PRESENTACIÓN COMO APLICACIÓN DE TELÉFONO
+       En computadora: teléfono centrado con marco físico.
+       En celular: interfaz a pantalla completa.
+       ========================================================= */
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 212, 0, .18), transparent 28%),
+        radial-gradient(circle at 82% 82%, rgba(255, 212, 0, .10), transparent 30%),
+        linear-gradient(145deg, #080808 0%, #171717 56%, #2b2500 100%);
+    }
+
+    .phone-stage {
+      position: relative;
+      width: min(438px, calc(100vw - 28px));
+      height: min(908px, calc(100dvh - 40px));
+      min-height: 560px;
+      display: grid;
+      place-items: center;
+    }
+
+    .phone-device {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      max-height: 100%;
+      padding: 10px;
+      border-radius: 52px;
+      background: linear-gradient(145deg, #292929, #050505 55%, #191919);
+      border: 1px solid rgba(255, 212, 0, .58);
+      box-shadow:
+        0 40px 90px rgba(0, 0, 0, .58),
+        0 0 0 2px rgba(255, 212, 0, .12),
+        inset 0 0 0 1px rgba(255,255,255,.08);
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 42px;
+      background: var(--bg);
+      transform: translateZ(0);
+      isolation: isolate;
+    }
+
+    .phone-statusbar {
+      position: relative;
+      z-index: 180;
+      height: 31px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+      background: #050505;
+      font-size: .68rem;
+      font-weight: 900;
+      letter-spacing: .015em;
+      user-select: none;
+    }
+
+    .phone-dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 5px;
+      width: 94px;
+      height: 21px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: #000000;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+    }
+
+    .phone-dynamic-island::after {
+      content: "";
+      position: absolute;
+      right: 9px;
+      top: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #171717;
+      box-shadow: inset 0 0 0 1px #2d2d2d;
+    }
+
+    .phone-status-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .phone-signal {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 10px;
+    }
+
+    .phone-signal i {
+      display: block;
+      width: 2px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    .phone-signal i:nth-child(1) { height: 4px; }
+    .phone-signal i:nth-child(2) { height: 6px; }
+    .phone-signal i:nth-child(3) { height: 8px; }
+    .phone-signal i:nth-child(4) { height: 10px; }
+
+    .phone-wifi {
+      font-size: .78rem;
+      line-height: 1;
+      transform: translateY(-1px);
+    }
+
+    .phone-battery {
+      position: relative;
+      width: 18px;
+      height: 9px;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      padding: 1px;
+    }
+
+    .phone-battery::before {
+      content: "";
+      display: block;
+      width: 72%;
+      height: 100%;
+      border-radius: 1px;
+      background: #ffd400;
+    }
+
+    .phone-battery::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 4px;
+      border-radius: 0 2px 2px 0;
+      background: currentColor;
+    }
+
+    .phone-app {
+      position: relative;
+      width: 100%;
+      height: calc(100% - 31px);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .phone-home-indicator {
+      position: absolute;
+      z-index: 190;
+      left: 50%;
+      bottom: 5px;
+      width: 118px;
+      height: 4px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: rgba(255,255,255,.78);
+      pointer-events: none;
+    }
+
+    .phone-side-button {
+      position: absolute;
+      z-index: -1;
+      width: 4px;
+      border-radius: 4px 0 0 4px;
+      background: linear-gradient(#4b4b4b, #111111);
+      box-shadow: inset 1px 0 rgba(255,255,255,.10);
+    }
+
+    .phone-side-button.mute {
+      left: -4px;
+      top: 112px;
+      height: 34px;
+    }
+
+    .phone-side-button.volume-up {
+      left: -4px;
+      top: 166px;
+      height: 66px;
+    }
+
+    .phone-side-button.volume-down {
+      left: -4px;
+      top: 244px;
+      height: 66px;
+    }
+
+    .phone-side-button.power {
+      right: -4px;
+      top: 184px;
+      height: 98px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* La aplicación mantiene siempre la composición móvil. */
+    .phone-app > .auth-screen {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 28px 14px 26px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 382px;
+      padding: 22px;
+      border-radius: 25px;
+    }
+
+    .phone-app > .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 0 !important;
+      overflow: hidden;
+      flex-direction: column;
+    }
+
+    .phone-app > .app-shell:not(.hidden) {
+      display: flex;
+    }
+
+    .topbar {
+      position: relative;
+      top: auto;
+      flex: 0 0 auto;
+      width: 100%;
+      min-height: 62px;
+      padding: 8px 10px;
+    }
+
+    .topbar .brand-mark {
+      width: 39px;
+      height: 39px;
+      border-radius: 12px;
+    }
+
+    .topbar-title strong { font-size: .82rem; }
+    .topbar-title small { font-size: .65rem; }
+    .topbar-actions { gap: 5px; }
+    .role-select {
+      max-width: 101px;
+      min-height: 34px;
+      padding: 7px 25px 7px 8px;
+      font-size: .66rem;
+    }
+    .net-pill {
+      min-height: 34px;
+      padding: 7px 8px;
+      font-size: .64rem;
+    }
+
+    .main-view {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 14px 12px 92px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(17,17,17,.35) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .main-view::-webkit-scrollbar { width: 4px; }
+    .main-view::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(17,17,17,.30);
+    }
+
+    .bottom-nav {
+      position: absolute !important;
+      z-index: 70;
+      left: 0 !important;
+      right: 0 !important;
+      top: auto !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      min-height: 70px;
+      grid-template-columns: repeat(var(--nav-count, 4), minmax(0, 1fr)) !important;
+      grid-auto-rows: auto !important;
+      align-content: stretch !important;
+      padding: 6px 5px 10px !important;
+      border-right: 0 !important;
+      border-top: 1px solid rgba(255, 212, 0, .72) !important;
+    }
+
+    .nav-btn {
+      min-width: 0;
+      min-height: 53px !important;
+      padding: 5px 2px;
+      font-size: .55rem;
+    }
+
+    .nav-btn .nav-icon {
+      width: 20px;
+      height: 20px;
+      font-size: 1rem;
+    }
+
+    .desktop-grid.two,
+    .desktop-grid.three,
+    .desktop-grid.central {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    .sticky-panel { position: static !important; top: auto !important; }
+    .map-canvas { height: 285px; }
+    .camera-sim { height: 218px; }
+
+    .modal-host {
+      position: absolute;
+      inset: 0;
+    }
+
+    .modal {
+      top: auto !important;
+      bottom: 0 !important;
+      left: 50%;
+      width: 100%;
+      max-height: 88%;
+      transform: translateX(-50%) !important;
+      border-radius: 25px 25px 0 0 !important;
+      padding-bottom: 25px;
+    }
+
+    .toast-stack {
+      position: absolute;
+      top: 70px;
+      left: 10px;
+      right: 10px;
+    }
+
+    .toast { width: 100%; }
+
+    @media (max-width: 380px) {
+      .type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .net-pill span { display: none; }
+      .role-select { max-width: 95px; }
+    }
+
+    /* Al abrirse en un teléfono real, se retira el marco decorativo. */
+    @media (max-width: 520px) {
+      body {
+        display: block;
+        padding: 0;
+        background: var(--bg);
+      }
+
+      .phone-stage,
+      .phone-device,
+      .phone-screen {
+        width: 100%;
+        height: 100dvh;
+        min-height: 100%;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .phone-stage { display: block; }
+      .phone-device { padding: 0; background: var(--bg); }
+      .phone-statusbar,
+      .phone-side-button,
+      .phone-home-indicator { display: none; }
+      .phone-app { height: 100%; }
+    }
+
+    @media (max-height: 650px) and (min-width: 521px) {
+      .phone-stage {
+        height: calc(100dvh - 16px);
+        min-height: 0;
+      }
+      body { padding: 8px; }
+    }
+
+  </style>
+</head>
+<body data-role="citizen">
+  <div class="phone-stage" aria-label="Vista previa de aplicación móvil">
+    <div class="phone-device">
+      <span class="phone-side-button mute" aria-hidden="true"></span>
+      <span class="phone-side-button volume-up" aria-hidden="true"></span>
+      <span class="phone-side-button volume-down" aria-hidden="true"></span>
+      <span class="phone-side-button power" aria-hidden="true"></span>
+      <div class="phone-screen">
+        <div class="phone-statusbar" aria-hidden="true">
+          <span id="deviceTime">9:41</span>
+          <span class="phone-dynamic-island"></span>
+          <span class="phone-status-icons">
+            <span class="phone-signal"><i></i><i></i><i></i><i></i></span>
+            <span class="phone-wifi">⌁</span>
+            <span class="phone-battery"></span>
+          </span>
+        </div>
+        <div class="phone-app">
+  <section id="authScreen" class="auth-screen" aria-label="Acceso al sistema">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 4.5 5.6v5.7c0 4.9 3.2 8.4 7.5 10 4.3-1.6 7.5-5.1 7.5-10V5.6L12 2.8Z" fill="currentColor"/><path d="M12 7v7m-3.5-3.5h7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <h1>Botón Rojo</h1>
+          <p>Nuevo Chimbote Seguro</p>
+        </div>
+      </div>
+
+      <div class="security-message">
+        Solicita ayuda inmediata y comparte tu ubicación con la central. En esta versión demostrativa, los datos se guardan únicamente en tu navegador.
+      </div>
+
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="loginEmail">Correo o teléfono</label>
+          <input id="loginEmail" class="input" type="text" value="ciudadano@demo.pe" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Contraseña</label>
+          <input id="loginPassword" class="input" type="password" value="demo123" autocomplete="current-password" required />
+        </div>
+        <div class="field">
+          <label for="loginRole">Perfil de demostración</label>
+          <select id="loginRole" class="select">
+            <option value="citizen">Ciudadano</option>
+            <option value="operator">Operador de central</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="unit">Unidad de respuesta</option>
+          </select>
+        </div>
+        <div class="auth-actions">
+          <button class="btn btn-danger btn-block" type="submit">Ingresar de forma segura</button>
+          <button class="btn btn-outline btn-block" type="button" data-action="open-register">Crear cuenta ciudadana</button>
+        </div>
+      </form>
+
+      <div class="demo-roles" aria-label="Accesos rápidos de demostración">
+        <button class="btn btn-ghost" type="button" data-auth-role="operator">Ver central</button>
+        <button class="btn btn-ghost" type="button" data-auth-role="unit">Ver patrullero</button>
+      </div>
+      <p class="legal-note">Prototipo PWA. No reemplaza los números oficiales de emergencia ni está conectado a instituciones reales.</p>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 4.5 5.6v5.7c0 4.9 3.2 8.4 7.5 10 4.3-1.6 7.5-5.1 7.5-10V5.6L12 2.8Z" fill="currentColor"/><path d="M12 7v7m-3.5-3.5h7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="topbar-title">
+          <strong>Botón Rojo</strong>
+          <small id="headerSubtitle">Nuevo Chimbote Seguro</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="networkPill" class="net-pill online" type="button" data-action="toggle-offline" title="Alternar simulación de conectividad"><span>En línea</span></button>
+        <select id="roleSelect" class="role-select" aria-label="Cambiar perfil de demostración">
+          <option value="citizen">Ciudadano</option>
+          <option value="operator">Operador</option>
+          <option value="supervisor">Supervisor</option>
+          <option value="unit">Unidad</option>
+        </select>
+      </div>
+    </header>
+
+    <main id="mainView" class="main-view" tabindex="-1"></main>
+    <nav id="bottomNav" class="bottom-nav" aria-label="Navegación principal"></nav>
+  </div>
+
+  <div id="modalHost" class="modal-host" role="dialog" aria-modal="true" aria-hidden="true"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+  <input id="photoInput" class="hidden" type="file" accept="image/*" capture="environment" />
+  <input id="videoInput" class="hidden" type="file" accept="video/*" capture="environment" />
+  <input id="audioInput" class="hidden" type="file" accept="audio/*" capture />
+  <input id="fileInput" class="hidden" type="file" accept="image/*,video/*,audio/*" />
+
+        </div>
+        <span class="phone-home-indicator" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const APP_VERSION = '1.4.0-phone-frame-sos-red-only';
+    const STORE_KEY = 'boton_rojo_ncs_state_v1';
+    const TERMINAL_STATUSES = ['Cerrada', 'Falsa alarma', 'Cancelada'];
+    const STATUS_FLOW = [
+      'Alerta enviada', 'Recibida por la central', 'En verificación', 'Emergencia confirmada',
+      'Unidad asignada', 'Unidad en camino', 'Unidad en el lugar', 'Emergencia atendida', 'Cerrada'
+    ];
+
+    const ALERT_TYPES = [
+      { id: 'robo', label: 'Robo', icon: '💰', priority: 'Alta', institution: 'PNP / Serenazgo' },
+      { id: 'asalto', label: 'Asalto', icon: '🚨', priority: 'Crítica', institution: 'PNP' },
+      { id: 'violencia-mujer', label: 'Violencia contra la mujer', icon: '🛡️', priority: 'Crítica', institution: 'PNP / CEM' },
+      { id: 'violencia-familiar', label: 'Violencia familiar', icon: '🏠', priority: 'Crítica', institution: 'PNP / CEM' },
+      { id: 'accidente', label: 'Accidente de tránsito', icon: '🚗', priority: 'Alta', institution: 'PNP / Salud' },
+      { id: 'medica', label: 'Emergencia médica', icon: '🏥', priority: 'Crítica', institution: 'Salud' },
+      { id: 'incendio', label: 'Incendio', icon: '🔥', priority: 'Crítica', institution: 'Bomberos' },
+      { id: 'desaparecida', label: 'Persona desaparecida', icon: '🔎', priority: 'Alta', institution: 'PNP' },
+      { id: 'sospechosa', label: 'Actividad sospechosa', icon: '👁️', priority: 'Media', institution: 'Serenazgo' },
+      { id: 'extorsion', label: 'Extorsión', icon: '📱', priority: 'Alta', institution: 'PNP' },
+      { id: 'secuestro', label: 'Secuestro', icon: '⚠️', priority: 'Crítica', institution: 'PNP' },
+      { id: 'infantil', label: 'Emergencia infantil', icon: '🧒', priority: 'Crítica', institution: 'PNP / Salud' },
+      { id: 'adulto-mayor', label: 'Adulto mayor', icon: '🧓', priority: 'Alta', institution: 'Salud / Serenazgo' },
+      { id: 'otro', label: 'Otro', icon: '➕', priority: 'Pendiente', institution: 'Por verificar' }
+    ];
+
+    const ROLE_LABELS = {
+      citizen: 'Ciudadano', operator: 'Operador de central', supervisor: 'Supervisor', unit: 'Unidad de respuesta'
+    };
+
+    const DRIVER_DEMO_PROFILES = {
+      mototaxi: {
+        modality: 'Mototaxi', icon: '🛺', initials: 'JM',
+        name: 'José Manuel Rojas Vega', document: 'DNI 74•••219',
+        license: 'Q74219031', licenseClass: 'Categoría demostrativa B-IIc',
+        municipalCredential: 'MT-NCH-0421', registryStatus: 'Habilitado',
+        verifiedAt: '24 jul 2026 · 10:42', rating: '4.8', trips: '1,286 viajes', observations: 'Sin observaciones vigentes',
+        vehicle: { plate: '6248-7F', brand: 'Bajaj', model: 'Torito 4T', year: '2023', color: 'Azul', association: 'A.T. Nuevo Chimbote', route: 'Buenos Aires ↔ Bellamar', insurance: 'Vigente · demo', inspection: 'Vigente · demo' }
+      },
+      colectivo: {
+        modality: 'Auto colectivo', icon: '🚙', initials: 'LT',
+        name: 'Lucía Torres Mendoza', document: 'DNI 70•••584',
+        license: 'Q70584092', licenseClass: 'Categoría demostrativa A-IIa',
+        municipalCredential: 'CO-NCH-0187', registryStatus: 'Habilitada',
+        verifiedAt: '24 jul 2026 · 10:42', rating: '4.9', trips: '2,014 viajes', observations: 'Sin observaciones vigentes',
+        vehicle: { plate: 'H3R-418', brand: 'Toyota', model: 'Probox', year: '2022', color: 'Blanco', association: 'Colectivos del Sur', route: 'PPAO ↔ Centro Cívico', insurance: 'Vigente · demo', inspection: 'Vigente · demo' }
+      },
+      taxi: {
+        modality: 'Auto taxi', icon: '🚕', initials: 'CR',
+        name: 'Carlos Ramírez Soto', document: 'DNI 76•••731',
+        license: 'Q76731044', licenseClass: 'Categoría demostrativa A-IIa',
+        municipalCredential: 'TX-NCH-0635', registryStatus: 'Habilitado',
+        verifiedAt: '24 jul 2026 · 10:42', rating: '4.7', trips: '986 viajes', observations: 'Una revisión preventiva cerrada',
+        vehicle: { plate: 'T4K-327', brand: 'Kia', model: 'Soluto', year: '2024', color: 'Plata', association: 'Taxi Seguro NCH', route: 'Servicio urbano autorizado', insurance: 'Vigente · demo', inspection: 'Vigente · demo' }
+      }
+    };
+
+
+    const NAV_ITEMS = {
+      citizen: [
+        { id: 'home', label: 'Inicio', icon: '⌂' },
+        { id: 'driver-scan', label: 'Conductor', icon: '▦' },
+        { id: 'active', label: 'Emergencia', icon: '●' },
+        { id: 'history', label: 'Historial', icon: '◷' },
+        { id: 'profile', label: 'Perfil', icon: '◎' }
+      ],
+      operator: [
+        { id: 'central', label: 'Central', icon: '▦' },
+        { id: 'alerts', label: 'Alertas', icon: '◉' },
+        { id: 'map', label: 'Mapa', icon: '⌖' },
+        { id: 'operator-profile', label: 'Cuenta', icon: '◎' }
+      ],
+      supervisor: [
+        { id: 'overview', label: 'Resumen', icon: '▥' },
+        { id: 'audit', label: 'Auditoría', icon: '≣' },
+        { id: 'reports', label: 'Reportes', icon: '▤' },
+        { id: 'users', label: 'Usuarios', icon: '◎' }
+      ],
+      unit: [
+        { id: 'assignment', label: 'Servicio', icon: '🚓' },
+        { id: 'route', label: 'Ruta', icon: '⌖' },
+        { id: 'evidence', label: 'Evidencia', icon: '▣' },
+        { id: 'unit-profile', label: 'Unidad', icon: '◎' }
+      ]
+    };
+
+    const DEFAULT_VIEW = { citizen: 'home', operator: 'central', supervisor: 'overview', unit: 'assignment' };
+    const SECTORS = ['Buenos Aires', 'Bellamar', 'Villa María', 'Nicolás Garatea', 'PPAO', 'Las Delicias'];
+    const UNIT_SEED = [
+      { id: 'U-01', name: 'Serenazgo 01', type: 'Serenazgo', status: 'Disponible', lat: -9.1231, lng: -78.5212, members: 3 },
+      { id: 'U-02', name: 'Patrullero 02', type: 'PNP', status: 'En intervención', lat: -9.1189, lng: -78.5270, members: 2 },
+      { id: 'U-03', name: 'Serenazgo 03', type: 'Serenazgo', status: 'Disponible', lat: -9.1272, lng: -78.5194, members: 3 },
+      { id: 'U-04', name: 'Ambulancia 01', type: 'Salud', status: 'Disponible', lat: -9.1210, lng: -78.5167, members: 3 },
+      { id: 'U-05', name: 'Bomberos B-01', type: 'Bomberos', status: 'Disponible', lat: -9.1299, lng: -78.5288, members: 5 },
+      { id: 'U-06', name: 'Serenazgo 06', type: 'Serenazgo', status: 'Fuera de servicio', lat: -9.1150, lng: -78.5200, members: 2 },
+      { id: 'U-07', name: 'Patrullero 07', type: 'PNP', status: 'Disponible', lat: -9.1308, lng: -78.5145, members: 2 },
+      { id: 'U-08', name: 'Serenazgo 08', type: 'Serenazgo', status: 'Disponible', lat: -9.1191, lng: -78.5118, members: 3 },
+      { id: 'U-09', name: 'Ambulancia 02', type: 'Salud', status: 'Sin conexión', lat: -9.1250, lng: -78.5320, members: 3 },
+      { id: 'U-10', name: 'Serenazgo 10', type: 'Serenazgo', status: 'Disponible', lat: -9.1340, lng: -78.5230, members: 3 }
+    ];
+
+    function uid(prefix = 'ID') {
+      const random = (crypto && crypto.randomUUID) ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 10);
+      return `${prefix}-${random}`;
+    }
+
+    function isoAgo(minutes) { return new Date(Date.now() - minutes * 60000).toISOString(); }
+
+    function seedAlert(index, active = false) {
+      const type = ALERT_TYPES[index % (ALERT_TYPES.length - 1)];
+      const status = active
+        ? ['Recibida por la central', 'En verificación', 'Unidad asignada', 'Unidad en camino', 'Emergencia confirmada'][index % 5]
+        : 'Cerrada';
+      const created = isoAgo(active ? 4 + index * 7 : 140 + index * 390);
+      const code = `BR-${String(active ? 200 + index : 100 + index).padStart(6, '0')}`;
+      const alert = {
+        id: uid('ALT'), code, citizenId: `C-${String(index + 2).padStart(3, '0')}`,
+        citizenName: ['Rosa Mendoza', 'Luis Torres', 'María Salas', 'Carlos Vega', 'Ana Ríos'][index % 5],
+        phone: `9•• ••• ${String(120 + index).padStart(3, '0')}`,
+        typeId: type.id, type: type.label, priority: type.priority, institution: type.institution,
+        status, createdAt: created, updatedAt: active ? isoAgo(index + 1) : isoAgo(75 + index * 370),
+        lat: -9.1236 + ((index % 4) - 1.5) * .0032,
+        lng: -78.5221 + ((index % 5) - 2) * .0027,
+        accuracy: 8 + (index % 5) * 3,
+        address: `${SECTORS[index % SECTORS.length]} · referencia simulada ${index + 1}`,
+        sector: SECTORS[index % SECTORS.length],
+        battery: 35 + (index * 7) % 60, connection: '4G', silent: false,
+        delivery: 'Enviada a la central', assignedOperator: active ? `OP-0${(index % 5) + 1}` : `OP-0${(index % 5) + 1}`,
+        unitId: ['Unidad asignada', 'Unidad en camino'].includes(status) ? `U-0${(index % 4) + 1}` : (!active ? `U-0${(index % 5) + 1}` : null),
+        eta: status === 'Unidad en camino' ? 6 : null,
+        evidence: index % 3 === 0 ? [{ id: uid('EVI'), name: 'fotografia_demo.jpg', type: 'image/jpeg', createdAt: created, simulated: true }] : [],
+        locations: [{ lat: -9.1236, lng: -78.5221, accuracy: 12, at: created }],
+        timeline: [
+          { id: uid('TL'), status: 'Alerta enviada', at: created, actor: 'Ciudadano', note: 'Alerta creada desde la aplicación móvil.' }
+        ],
+        rating: active ? null : 4 + (index % 2),
+        report: active ? '' : 'Intervención de demostración finalizada sin novedades adicionales.',
+        contact: { name: 'Contacto protegido', phone: '9•• ••• •••' },
+        medical: index % 4 === 0 ? { blood: 'O+', allergies: 'Ninguna declarada', mobility: 'Sin restricciones' } : null
+      };
+      const flowIndex = STATUS_FLOW.indexOf(status);
+      if (flowIndex > 0) {
+        for (let i = 1; i <= flowIndex; i++) {
+          alert.timeline.push({ id: uid('TL'), status: STATUS_FLOW[i], at: new Date(new Date(created).getTime() + i * 3 * 60000).toISOString(), actor: i < 4 ? 'Operador OP-01' : 'Unidad asignada', note: 'Cambio de estado registrado en la demostración.' });
+        }
+      }
+      return alert;
+    }
+
+    function freshState() {
+      const active = Array.from({ length: 5 }, (_, i) => seedAlert(i, true));
+      const historical = Array.from({ length: 30 }, (_, i) => seedAlert(i + 6, false));
+      return {
+        version: APP_VERSION,
+        session: { loggedIn: false, role: 'citizen' },
+        profile: {
+          id: 'C-001', firstName: 'Valeria', lastName: 'García', document: '••••••42', phone: '9•• ••• 181',
+          email: 'ciudadano@demo.pe', birthDate: '1994-08-15', address: 'Nuevo Chimbote, Áncash',
+          pin: '1234', biometric: false, blood: 'O+', allergies: 'Ninguna declarada', mobility: 'Sin restricciones',
+          emergencyContacts: [{ id: 'EC-1', name: 'María García', relation: 'Familiar', phone: '9•• ••• •••' }]
+        },
+        alerts: [...active, ...historical],
+        units: UNIT_SEED,
+        cameras: Array.from({ length: 20 }, (_, i) => ({
+          id: `CAM-${String(i + 1).padStart(2, '0')}`, name: `Cámara municipal ${String(i + 1).padStart(2, '0')}`,
+          sector: SECTORS[i % SECTORS.length], status: i % 7 === 0 ? 'Mantenimiento' : 'Disponible',
+          lat: -9.1236 + ((i % 5) - 2) * .0035, lng: -78.5221 + ((i % 4) - 1.5) * .0037,
+          adapter: 'SIMULADO_ONVIF'
+        })),
+        audit: [
+          { id: uid('AUD'), at: isoAgo(1), actor: 'Sistema', action: 'INICIO_DEMO', detail: 'Datos ficticios cargados para la demostración.', immutable: true },
+          { id: uid('AUD'), at: isoAgo(3), actor: 'OP-01', action: 'VISUALIZAR_ALERTA', detail: active[0].code, immutable: true }
+        ],
+        messages: {},
+        outbox: [],
+        selectedAlertId: active[0].id,
+        unitProfile: { unitId: 'U-03', status: 'Disponible', operatorName: 'Agente Demo', plate: 'SER-003' },
+        networkOverride: false,
+        settings: { contingencyContact: '', notifications: true, locationConsent: true },
+        nextAlertNumber: 301
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return freshState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.profile || !Array.isArray(parsed.alerts)) return freshState();
+        return { ...freshState(), ...parsed, session: { ...freshState().session, ...(parsed.session || {}) } };
+      } catch (error) {
+        console.warn('No se pudo recuperar el estado local:', error);
+        return freshState();
+      }
+    }
+
+    let state = loadState();
+    let ui = {
+      currentView: DEFAULT_VIEW[state.session.role] || 'home',
+      gps: { status: 'Solicitando', lat: -9.1236, lng: -78.5221, accuracy: 18 },
+      silent: false,
+      holdTriggered: false,
+      installPrompt: null,
+      cancelTicker: null,
+      geoWatchId: null,
+      retryDelay: 2000,
+      driverScanStage: 'intro',
+      driverSample: 'mototaxi'
+    };
+
+    const authScreen = document.getElementById('authScreen');
+    const appShell = document.getElementById('appShell');
+    const mainView = document.getElementById('mainView');
+    const bottomNav = document.getElementById('bottomNav');
+    const roleSelect = document.getElementById('roleSelect');
+    const networkPill = document.getElementById('networkPill');
+    const modalHost = document.getElementById('modalHost');
+    const toastStack = document.getElementById('toastStack');
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+      catch (error) { console.warn('No se pudo guardar el estado local:', error); }
+    }
+
+    function isOnline() { return navigator.onLine && !state.networkOverride; }
+    function escapeHtml(value = '') {
+      return String(value).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+    }
+
+
+    function demoQrSvg() {
+      return `<svg class="demo-qr-svg" viewBox="0 0 120 120" role="img" aria-label="Código QR decorativo de demostración" xmlns="http://www.w3.org/2000/svg">
+        <rect width="120" height="120" rx="8" fill="#fff"/>
+        <g fill="#071529">
+          <path d="M8 8h34v34H8zM14 14v22h22V14zM20 20h10v10H20z" fill-rule="evenodd"/>
+          <path d="M78 8h34v34H78zM84 14v22h22V14zM90 20h10v10H90z" fill-rule="evenodd"/>
+          <path d="M8 78h34v34H8zM14 84v22h22V84zM20 90h10v10H20z" fill-rule="evenodd"/>
+          <rect x="50" y="8" width="8" height="8"/><rect x="62" y="8" width="8" height="18"/><rect x="48" y="22" width="10" height="8"/>
+          <rect x="50" y="36" width="8" height="14"/><rect x="62" y="32" width="10" height="8"/><rect x="70" y="44" width="12" height="8"/>
+          <rect x="8" y="50" width="8" height="18"/><rect x="20" y="48" width="10" height="8"/><rect x="34" y="50" width="12" height="10"/>
+          <rect x="50" y="56" width="8" height="8"/><rect x="62" y="54" width="18" height="8"/><rect x="84" y="50" width="8" height="18"/>
+          <rect x="98" y="48" width="14" height="8"/><rect x="100" y="62" width="8" height="12"/>
+          <rect x="48" y="70" width="10" height="18"/><rect x="62" y="68" width="8" height="8"/><rect x="74" y="72" width="18" height="8"/>
+          <rect x="48" y="94" width="8" height="18"/><rect x="62" y="84" width="12" height="8"/><rect x="78" y="88" width="8" height="12"/>
+          <rect x="90" y="82" width="10" height="8"/><rect x="102" y="92" width="10" height="20"/><rect x="84" y="104" width="12" height="8"/>
+          <rect x="62" y="100" width="10" height="12"/>
+        </g>
+        <text x="60" y="116" text-anchor="middle" font-size="5.5" font-family="system-ui,sans-serif" fill="#64748b">QR DEMO · NO ESCANEABLE</text>
+      </svg>`;
+    }
+
+    function formatDate(value, withTime = true) {
+      const date = new Date(value);
+      return new Intl.DateTimeFormat('es-PE', withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }).format(date);
+    }
+    function elapsedText(value) {
+      const mins = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
+      if (mins < 1) return 'Ahora';
+      if (mins < 60) return `${mins} min`;
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return `${hours} h ${mins % 60} min`;
+      return `${Math.floor(hours / 24)} d`;
+    }
+    function priorityClass(priority) {
+      return ({ 'Crítica': 'critical', 'Alta': 'high', 'Media': 'medium', 'Baja': 'low' }[priority] || 'medium');
+    }
+    function priorityChip(priority) {
+      const cls = ({ 'Crítica': 'red', 'Alta': 'red', 'Media': 'yellow', 'Baja': 'green', 'Pendiente': 'gray' }[priority] || 'gray');
+      return `<span class="chip ${cls}">${escapeHtml(priority || 'Pendiente')}</span>`;
+    }
+    function statusChip(status) {
+      const cls = TERMINAL_STATUSES.includes(status) ? 'green' : (status.includes('camino') || status.includes('lugar') ? 'blue' : 'gray');
+      return `<span class="chip ${cls}">${escapeHtml(status)}</span>`;
+    }
+    function showToast(message, type = '') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<span aria-hidden="true">${type === 'success' ? '✓' : type === 'error' ? '!' : '•'}</span><span>${escapeHtml(message)}</span>`;
+      toastStack.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+    function audit(action, detail, actor = ROLE_LABELS[state.session.role] || 'Sistema') {
+      state.audit.unshift({ id: uid('AUD'), at: new Date().toISOString(), actor, action, detail, immutable: true });
+      state.audit = state.audit.slice(0, 300);
+      saveState();
+    }
+    function showModal(title, subtitle, bodyHtml) {
+      modalHost.innerHTML = `
+        <div class="modal-backdrop" data-action="close-modal"></div>
+        <section class="modal" aria-labelledby="modalTitle">
+          <div class="modal-handle" aria-hidden="true"></div>
+          <div class="modal-head">
+            <div><h3 id="modalTitle">${escapeHtml(title)}</h3>${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}</div>
+            <button class="icon-btn" type="button" data-action="close-modal" aria-label="Cerrar">×</button>
+          </div>
+          ${bodyHtml}
+        </section>`;
+      modalHost.classList.add('open');
+      modalHost.setAttribute('aria-hidden', 'false');
+      setTimeout(() => modalHost.querySelector('input,select,textarea,button:not([data-action="close-modal"])')?.focus(), 30);
+    }
+    function closeModal() {
+      modalHost.classList.remove('open');
+      modalHost.setAttribute('aria-hidden', 'true');
+      setTimeout(() => { modalHost.innerHTML = ''; }, 180);
+    }
+
+    function getCitizenActiveAlert() {
+      return state.alerts.find(a => a.citizenId === state.profile.id && !TERMINAL_STATUSES.includes(a.status));
+    }
+    function getSelectedAlert() {
+      const selected = state.alerts.find(a => a.id === state.selectedAlertId);
+      return selected || state.alerts.find(a => !TERMINAL_STATUSES.includes(a.status)) || state.alerts[0];
+    }
+    function getUnitAssignment() {
+      return state.alerts.find(a => a.unitId === state.unitProfile.unitId && !TERMINAL_STATUSES.includes(a.status));
+    }
+    function scrollAppTop(behavior = 'smooth') {
+      const scroller = document.getElementById('mainView');
+      if (scroller && !scroller.classList.contains('hidden')) {
+        scroller.scrollTo({ top: 0, behavior });
+      } else {
+        window.scrollTo({ top: 0, behavior });
+      }
+    }
+
+    function setCurrentView(view) {
+      ui.currentView = view;
+      render();
+      scrollAppTop('smooth');
+      setTimeout(() => mainView.focus({ preventScroll: true }), 0);
+    }
+
+    function renderHeader() {
+      const role = state.session.role;
+      document.body.dataset.role = role;
+      roleSelect.value = role;
+      document.getElementById('headerSubtitle').textContent = ROLE_LABELS[role];
+      const online = isOnline();
+      networkPill.className = `net-pill ${online ? 'online' : 'offline'}`;
+      networkPill.innerHTML = `<span>${online ? 'En línea' : 'Sin conexión'}</span>`;
+      networkPill.title = online ? 'Conectividad disponible. Toca para simular desconexión.' : 'Modo sin conexión. Toca para reconectar.';
+    }
+
+    function renderNav() {
+      const items = NAV_ITEMS[state.session.role] || NAV_ITEMS.citizen;
+      bottomNav.style.setProperty('--nav-count', items.length);
+      bottomNav.innerHTML = items.map(item => `
+        <button type="button" class="nav-btn ${ui.currentView === item.id ? 'active' : ''}" data-view="${item.id}" aria-current="${ui.currentView === item.id ? 'page' : 'false'}">
+          <span class="nav-icon" aria-hidden="true">${item.icon}</span><span>${item.label}</span>
+        </button>`).join('');
+    }
+
+    function render() {
+      if (!state.session.loggedIn) {
+        authScreen.classList.remove('hidden'); appShell.classList.add('hidden'); return;
+      }
+      authScreen.classList.add('hidden'); appShell.classList.remove('hidden');
+      renderHeader(); renderNav();
+      const role = state.session.role;
+      if (!NAV_ITEMS[role].some(i => i.id === ui.currentView)) ui.currentView = DEFAULT_VIEW[role];
+      if (role === 'citizen') renderCitizen();
+      if (role === 'operator') renderOperator();
+      if (role === 'supervisor') renderSupervisor();
+      if (role === 'unit') renderUnit();
+      bindHoldButton();
+      updateElapsedLabels();
+      manageGeoWatch();
+    }
+
+    function renderCitizen() {
+      const views = { home: renderCitizenHome, 'driver-scan': renderCitizenDriverScan, active: renderCitizenActive, history: renderCitizenHistory, profile: renderCitizenProfile };
+      mainView.innerHTML = (views[ui.currentView] || renderCitizenHome)();
+    }
+
+    function renderCitizenHome() {
+      const active = getCitizenActiveAlert();
+      const online = isOnline();
+      return `
+        <section class="hero-welcome">
+          <div><div class="eyebrow">Protección ciudadana</div><h2>Hola, ${escapeHtml(state.profile.firstName)}</h2><p>Tu ubicación está lista para una alerta de emergencia.</p></div>
+          <div class="avatar" aria-label="Iniciales del usuario">${escapeHtml(state.profile.firstName[0] + state.profile.lastName[0])}</div>
+        </section>
+
+        <div class="status-grid">
+          <div class="status-tile"><span class="status-icon ${online ? 'ok' : 'warn'}">${online ? '●' : '!'}</span><div><strong>${online ? 'Conectado' : 'Modo contingencia'}</strong><small>${online ? 'Canal de datos disponible' : `${state.outbox.length} envío(s) en cola`}</small></div></div>
+          <div class="status-tile"><span class="status-icon ${ui.gps.status === 'Disponible' ? 'ok' : 'warn'}">⌖</span><div><strong>GPS ${escapeHtml(ui.gps.status)}</strong><small>Precisión: ±${Math.round(ui.gps.accuracy || 0)} m</small></div></div>
+        </div>
+
+
+        <section class="card driver-entry" aria-labelledby="driverEntryTitle">
+          <div class="driver-entry-grid">
+            <div>
+              <div class="eyebrow">Viaje seguro · nuevo módulo</div>
+              <h3 id="driverEntryTitle">Escanea a tu conductor</h3>
+              <p>Conoce la identidad autorizada del conductor y los datos del mototaxi, colectivo o taxi antes de iniciar el viaje.</p>
+              <button class="btn btn-sm" type="button" data-view="driver-scan">Abrir escáner simulado</button>
+            </div>
+            <div class="driver-entry-qr" aria-hidden="true">${demoQrSvg()}</div>
+          </div>
+        </section>
+
+        ${active ? `
+          <section class="card red-card active-banner">
+            <div class="eyebrow" style="color:#111111">Emergencia activa</div>
+            <div class="active-code">${escapeHtml(active.code)}</div>
+            <div class="muted small">${escapeHtml(active.type)} · ${escapeHtml(active.status)}</div>
+            <div class="active-meta">${priorityChip(active.priority).replace('chip red','chip white')}<span class="chip white" data-elapsed="${active.createdAt}">${elapsedText(active.createdAt)}</span><span class="chip white">${escapeHtml(active.delivery)}</span></div>
+            <button class="btn btn-outline btn-block mt-16" type="button" data-view="active">Ver seguimiento en vivo</button>
+          </section>` : `
+          <section class="card emergency-panel" aria-labelledby="emergencyTitle">
+            <h3 id="emergencyTitle">¿Necesitas ayuda inmediata?</h3>
+            <p>La alerta se crea al completar la pulsación.</p>
+            <div id="holdWrap" class="hold-wrap">
+              <button id="emergencyButton" class="emergency-button" type="button" aria-label="Mantén presionado dos segundos para enviar alerta">
+                <span><span class="sos">SOS</span><span id="holdText">MANTÉN PRESIONADO<br>PARA ENVIAR ALERTA</span></span>
+              </button>
+            </div>
+            <p class="hold-help">Mantén presionado durante 2 segundos. Podrás cancelar de forma segura durante los primeros 10 segundos.</p>
+            <label class="silent-row"><input id="silentToggle" type="checkbox" ${ui.silent ? 'checked' : ''}> Activar alerta silenciosa</label>
+          </section>`}
+
+        <section class="card">
+          <div class="card-head"><div><h3>Accesos rápidos</h3><p>Información útil antes y durante una emergencia</p></div></div>
+          <div class="quick-grid">
+            <button class="quick-action" type="button" data-action="show-contacts"><span>☎</span><span>Contactos</span></button>
+            <button class="quick-action" type="button" data-view="history"><span>◷</span><span>Historial</span></button>
+            <button class="quick-action" type="button" data-action="safety-tips"><span>🛡</span><span>Consejos</span></button>
+          </div>
+        </section>
+
+        <section class="card soft-card">
+          <div class="card-head"><div><h3>Modo de demostración</h3><p>Prueba el comportamiento ante una conexión inestable.</p></div></div>
+          <button class="btn btn-outline btn-block" type="button" data-action="toggle-offline">${online ? 'Simular pérdida de internet' : 'Restablecer conexión simulada'}</button>
+        </section>`;
+    }
+
+
+    function renderCitizenDriverScan() {
+      const sampleKey = DRIVER_DEMO_PROFILES[ui.driverSample] ? ui.driverSample : 'mototaxi';
+      const profile = DRIVER_DEMO_PROFILES[sampleKey];
+      return `
+        <div class="page-head">
+          <div><div class="eyebrow">Viaje seguro</div><h2>Escanea a tu conductor</h2><p>Vista demostrativa para verificar al conductor y al vehículo mediante un QR.</p></div>
+        </div>
+
+        <div class="driver-demo-notice">
+          <span class="driver-demo-icon" aria-hidden="true">i</span>
+          <div><strong>Simulación visual, sin acceso al dispositivo</strong>Este módulo no abre la cámara, no escanea códigos reales, no solicita ubicación y no envía ni almacena datos del viaje.</div>
+        </div>
+
+        ${ui.driverScanStage === 'scanner' ? renderDriverScanner(profile, sampleKey) : ui.driverScanStage === 'result' ? renderDriverResult(profile, sampleKey) : renderDriverIntro()}`;
+    }
+
+    function renderDriverIntro() {
+      return `
+        <div class="driver-page-grid">
+          <section class="card driver-intro">
+            <div class="driver-intro-content">
+              <div class="driver-intro-copy">
+                <span class="demo-badge">● Modo demostración</span>
+                <h3>Apunta al QR visible dentro del vehículo</h3>
+                <p>La versión real consultaría un registro autorizado y mostraría únicamente la información necesaria para confirmar que el conductor y el vehículo corresponden al servicio.</p>
+                <button class="btn btn-outline mt-16" type="button" data-action="start-driver-scan">Ver cómo sería el escaneo</button>
+              </div>
+              <div class="driver-intro-visual"><div class="driver-intro-qr" aria-hidden="true">${demoQrSvg()}</div></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div><h3>Así funcionaría</h3><p>Flujo propuesto para la consulta del QR</p></div></div>
+            <div class="driver-steps">
+              <div class="driver-step"><div><strong>Ubica el QR</strong><small>El código estaría adherido dentro del mototaxi, colectivo o taxi.</small></div></div>
+              <div class="driver-step"><div><strong>Escanea el código</strong><small>La aplicación validaría el identificador contra el registro autorizado.</small></div></div>
+              <div class="driver-step"><div><strong>Compara la información</strong><small>Revisa nombre, fotografía, credencial, placa y características del vehículo.</small></div></div>
+              <div class="driver-step"><div><strong>Reporta diferencias</strong><small>Una versión operativa permitiría notificar datos que no coinciden.</small></div></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="card mt-12">
+          <div class="card-head"><div><h3>Información que se mostraría</h3><p>Datos ficticios usados únicamente para esta maqueta</p></div></div>
+          <div class="detail-grid">
+            <dl class="detail-row"><dt>Conductor</dt><dd>Nombre, foto referencial, documento protegido y credencial.</dd></dl>
+            <dl class="detail-row"><dt>Autorización</dt><dd>Estado del registro, licencia y última verificación.</dd></dl>
+            <dl class="detail-row"><dt>Vehículo</dt><dd>Placa, marca, modelo, año, color y modalidad.</dd></dl>
+            <dl class="detail-row"><dt>Servicio</dt><dd>Asociación, ruta autorizada y documentos vehiculares.</dd></dl>
+          </div>
+        </section>`;
+    }
+
+    function renderDriverScanner(profile, sampleKey) {
+      return `
+        <section class="card">
+          <div class="card-head"><div><h3>Selecciona un ejemplo</h3><p>Elige el tipo de servicio que deseas simular</p></div></div>
+          <div class="sample-tabs">
+            ${Object.entries(DRIVER_DEMO_PROFILES).map(([key, item]) => `<button class="sample-tab ${sampleKey === key ? 'active' : ''}" type="button" data-driver-sample="${key}"><span class="sample-icon">${item.icon}</span><span>${escapeHtml(item.modality)}</span></button>`).join('')}
+          </div>
+        </section>
+
+        <section class="card scanner-panel mt-12" aria-label="Simulador visual de escáner QR">
+          <div class="scanner-screen">
+            <div class="scanner-top-label"><span>Vista previa simulada</span><span>Sin cámara</span></div>
+            <div class="scan-frame" aria-hidden="true">
+              <span class="scan-corner tl"></span><span class="scan-corner tr"></span><span class="scan-corner bl"></span><span class="scan-corner br"></span>
+              <span class="scan-line"></span>
+              <div class="driver-intro-qr">${demoQrSvg()}</div>
+            </div>
+            <div class="scanner-bottom-copy">Centra el QR del ${escapeHtml(profile.modality.toLowerCase())} dentro del marco.</div>
+          </div>
+          <button class="btn btn-success btn-block mt-12" type="button" data-action="simulate-driver-scan">Simular lectura del QR</button>
+          <button class="btn btn-ghost btn-block mt-8" type="button" data-action="driver-scan-intro">Volver a la explicación</button>
+        </section>`;
+    }
+
+    function renderDriverResult(profile, sampleKey) {
+      return `
+        <section class="card driver-profile-card">
+          <div class="driver-profile-head">
+            <div class="driver-profile-row">
+              <div class="driver-avatar" aria-label="Fotografía referencial del conductor">${escapeHtml(profile.initials)}</div>
+              <div>
+                <p class="driver-name">${escapeHtml(profile.name)}</p>
+                <p class="driver-sub">${escapeHtml(profile.modality)} · Registro de demostración</p>
+                <span class="verified-pill">✓ Identidad y vehículo coinciden</span>
+              </div>
+            </div>
+            <div class="driver-score"><span class="chip">★ ${escapeHtml(profile.rating)}</span><span class="chip">${escapeHtml(profile.trips)}</span><span class="chip">${escapeHtml(profile.observations)}</span></div>
+          </div>
+
+          <div class="driver-profile-body">
+            <div class="driver-status-row"><div><strong>${escapeHtml(profile.registryStatus)} para prestar servicio</strong><small>Última verificación simulada: ${escapeHtml(profile.verifiedAt)}</small></div><span aria-hidden="true">✓</span></div>
+
+            <div class="driver-data-grid">
+              <div class="driver-data"><span>Documento</span><strong>${escapeHtml(profile.document)}</strong></div>
+              <div class="driver-data"><span>Licencia</span><strong>${escapeHtml(profile.license)}</strong></div>
+              <div class="driver-data"><span>Categoría</span><strong>${escapeHtml(profile.licenseClass)}</strong></div>
+              <div class="driver-data"><span>Credencial municipal</span><strong>${escapeHtml(profile.municipalCredential)}</strong></div>
+              <div class="driver-data"><span>Modalidad</span><strong>${escapeHtml(profile.modality)}</strong></div>
+              <div class="driver-data"><span>Estado de consulta</span><strong>QR de muestra validado</strong></div>
+            </div>
+
+            <div class="vehicle-card">
+              <div class="vehicle-head"><span class="vehicle-icon" aria-hidden="true">${profile.icon}</span><div><strong>Vehículo registrado</strong><small>Compara estos datos con el vehículo que tienes delante</small></div></div>
+              <div class="vehicle-grid">
+                <div class="vehicle-item"><span>Placa</span><strong>${escapeHtml(profile.vehicle.plate)}</strong></div>
+                <div class="vehicle-item"><span>Marca y modelo</span><strong>${escapeHtml(profile.vehicle.brand)} ${escapeHtml(profile.vehicle.model)}</strong></div>
+                <div class="vehicle-item"><span>Año y color</span><strong>${escapeHtml(profile.vehicle.year)} · ${escapeHtml(profile.vehicle.color)}</strong></div>
+                <div class="vehicle-item"><span>Asociación / empresa</span><strong>${escapeHtml(profile.vehicle.association)}</strong></div>
+                <div class="vehicle-item"><span>Ruta o servicio</span><strong>${escapeHtml(profile.vehicle.route)}</strong></div>
+                <div class="vehicle-item"><span>Seguro</span><strong>${escapeHtml(profile.vehicle.insurance)}</strong></div>
+                <div class="vehicle-item"><span>Inspección</span><strong>${escapeHtml(profile.vehicle.inspection)}</strong></div>
+                <div class="vehicle-item"><span>Resultado</span><strong>Coincidencia visual esperada</strong></div>
+              </div>
+            </div>
+
+            <div class="driver-privacy-note"><strong>Protección de datos</strong>En una implementación real se deben ocultar domicilio, teléfono y otros datos privados. La consulta debe mostrar solo información autorizada para verificar el servicio.</div>
+
+            <div class="action-row mt-12">
+              <button class="btn btn-primary" type="button" data-action="reset-driver-scan">Escanear otro QR</button>
+              <button class="btn btn-outline" type="button" data-action="driver-report-demo">Ver ejemplo de reporte</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card soft-card mt-12">
+          <div class="card-head"><div><h3>Otros ejemplos</h3><p>Cambia el tipo de transporte para revisar otra ficha ficticia</p></div></div>
+          <div class="sample-tabs">
+            ${Object.entries(DRIVER_DEMO_PROFILES).map(([key, item]) => `<button class="sample-tab ${sampleKey === key ? 'active' : ''}" type="button" data-driver-sample="${key}"><span class="sample-icon">${item.icon}</span><span>${escapeHtml(item.modality)}</span></button>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    function renderCitizenActive() {
+      const alert = getCitizenActiveAlert();
+      if (!alert) return `
+        <div class="page-head"><div><div class="eyebrow">Seguimiento</div><h2>Emergencia activa</h2><p>Aquí aparecerá el avance de una alerta.</p></div></div>
+        <section class="card empty"><div class="empty-icon">✓</div><strong>No tienes alertas activas</strong><p class="small">Puedes volver al inicio para activar el botón rojo.</p><button class="btn btn-primary mt-12" data-view="home">Volver al inicio</button></section>`;
+
+      const remaining = alert.cancelUntil ? Math.max(0, Math.ceil((new Date(alert.cancelUntil).getTime() - Date.now()) / 1000)) : 0;
+      const unit = alert.unitId ? state.units.find(u => u.id === alert.unitId) : null;
+      const messages = state.messages[alert.id] || [
+        { id: 'M-1', from: 'central', text: 'La central ha recibido tu alerta. Mantente en un lugar seguro.', at: alert.createdAt }
+      ];
+      return `
+        <div class="page-head"><div><div class="eyebrow">Seguimiento en tiempo real</div><h2>Emergencia activa</h2><p>Comparte información solo cuando sea seguro hacerlo.</p></div></div>
+        <section class="card red-card active-banner">
+          <div class="eyebrow" style="color:#111111">Código de emergencia</div>
+          <div class="active-code">${escapeHtml(alert.code)}</div>
+          <div class="muted small">${escapeHtml(alert.type)} · ${escapeHtml(alert.status)}</div>
+          <div class="active-meta"><span class="chip white">${escapeHtml(alert.priority)}</span><span class="chip white" data-elapsed="${alert.createdAt}">${elapsedText(alert.createdAt)}</span><span class="chip white">${alert.silent ? 'Silenciosa' : 'Estándar'}</span></div>
+        </section>
+
+        ${remaining > 0 ? `<section class="cancel-box mt-12"><div><strong>Cancelación segura disponible</strong><small>Quedan <span id="cancelCountdown">${remaining}</span> segundos para cancelar con PIN.</small></div><button class="btn btn-warning btn-sm" data-action="request-cancel">Cancelar</button></section>` : ''}
+
+        ${alert.typeId === 'otro' || alert.type === 'Sin clasificar' ? `
+          <section class="card">
+            <div class="card-head"><div><h3>¿Qué está ocurriendo?</h3><p>La alerta ya fue enviada. Selecciona una categoría para priorizarla.</p></div></div>
+            <div class="type-grid">${ALERT_TYPES.map(t => `<button class="type-btn" type="button" data-type-id="${t.id}"><span class="type-icon">${t.icon}</span><span>${escapeHtml(t.label)}</span></button>`).join('')}</div>
+          </section>` : ''}
+
+        ${renderMap({ focusAlert: alert, citizenMode: true })}
+
+        <section class="card">
+          <div class="card-head"><div><h3>Estado de atención</h3><p>${unit ? `${escapeHtml(unit.name)} · llegada estimada ${alert.eta || 7} min` : 'La central está verificando la emergencia.'}</p></div>${statusChip(alert.status)}</div>
+          ${renderTimeline(alert)}
+        </section>
+
+        <section class="card">
+          <div class="card-head"><div><h3>Comunicación y evidencia</h3><p>Usa estas funciones sin ponerte en riesgo.</p></div></div>
+          <div class="quick-grid">
+            <button class="quick-action" type="button" data-action="simulate-call"><span>☎</span><span>Llamar a central</span></button>
+            <button class="quick-action" type="button" data-action="attach-photo"><span>▣</span><span>Fotografía</span></button>
+            <button class="quick-action" type="button" data-action="attach-video"><span>▶</span><span>Video</span></button>
+            <button class="quick-action" type="button" data-action="attach-audio"><span>◉</span><span>Audio</span></button>
+          </div>
+          <div class="section-divider"></div>
+          <div class="chat" id="chatMessages">${messages.map(m => `<div class="message ${m.from === 'citizen' ? 'me' : 'them'}">${escapeHtml(m.text)}<small>${formatDate(m.at)}</small></div>`).join('')}</div>
+          <form id="chatForm" class="chat-form">
+            <input class="input" name="message" placeholder="Escribe un mensaje breve" maxlength="280" required />
+            <button class="btn btn-primary" type="submit" aria-label="Enviar mensaje">Enviar</button>
+          </form>
+        </section>
+
+        <section class="card soft-card">
+          <div class="detail-grid">
+            <div class="detail-row"><dt>Ubicación</dt><dd>${alert.lat.toFixed(5)}, ${alert.lng.toFixed(5)}</dd></div>
+            <div class="detail-row"><dt>Precisión GPS</dt><dd>±${Math.round(alert.accuracy)} m</dd></div>
+            <div class="detail-row"><dt>Conectividad</dt><dd>${escapeHtml(alert.delivery)}</dd></div>
+            <div class="detail-row"><dt>Evidencias</dt><dd>${alert.evidence.length} adjunta(s)</dd></div>
+          </div>
+        </section>`;
+    }
+
+    function renderCitizenHistory() {
+      const history = state.alerts.filter(a => a.citizenId === state.profile.id && TERMINAL_STATUSES.includes(a.status));
+      return `
+        <div class="page-head"><div><div class="eyebrow">Registro personal</div><h2>Historial de alertas</h2><p>Consulta el resultado y los tiempos de atención.</p></div></div>
+        <section class="card">
+          ${history.length ? `<div class="list">${history.map(a => renderHistoryItem(a)).join('')}</div>` : `<div class="empty"><div class="empty-icon">◷</div><strong>Aún no hay alertas finalizadas</strong><p class="small">Las emergencias cerradas aparecerán aquí.</p></div>`}
+        </section>`;
+    }
+
+    function renderHistoryItem(alert) {
+      const duration = Math.max(4, Math.round((new Date(alert.updatedAt) - new Date(alert.createdAt)) / 60000));
+      return `<article class="list-item">
+        <div class="list-main"><div><p class="list-title">${escapeHtml(alert.type)} · ${escapeHtml(alert.code)}</p><p class="list-sub">${formatDate(alert.createdAt)} · ${escapeHtml(alert.sector)}</p></div>${statusChip(alert.status)}</div>
+        <div class="list-meta"><span class="chip gray">${duration} min</span><span class="chip blue">${escapeHtml(alert.unitId || 'Sin unidad')}</span>${alert.rating ? `<span class="chip yellow">★ ${alert.rating}/5</span>` : ''}</div>
+      </article>`;
+    }
+
+    function renderCitizenProfile() {
+      return `
+        <div class="page-head"><div><div class="eyebrow">Cuenta y privacidad</div><h2>Mi perfil</h2><p>Mantén actualizados tus datos de contacto y salud.</p></div><button class="btn btn-outline btn-sm" data-action="logout">Salir</button></div>
+        <form id="profileForm">
+          <section class="card">
+            <div class="card-head"><div><h3>Datos personales</h3><p>Solo los perfiles autorizados pueden ver la información completa.</p></div></div>
+            <div class="form-grid">
+              <div class="field"><label>Nombres</label><input class="input" name="firstName" value="${escapeHtml(state.profile.firstName)}" required></div>
+              <div class="field"><label>Apellidos</label><input class="input" name="lastName" value="${escapeHtml(state.profile.lastName)}" required></div>
+            </div>
+            <div class="field"><label>Dirección</label><input class="input" name="address" value="${escapeHtml(state.profile.address)}"></div>
+            <div class="field"><label>Teléfono verificado</label><input class="input" value="${escapeHtml(state.profile.phone)}" disabled></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div><h3>Información médica opcional</h3><p>Ayuda a orientar la respuesta en una emergencia.</p></div></div>
+            <div class="form-grid">
+              <div class="field"><label>Tipo de sangre</label><input class="input" name="blood" value="${escapeHtml(state.profile.blood)}"></div>
+              <div class="field"><label>Movilidad</label><input class="input" name="mobility" value="${escapeHtml(state.profile.mobility)}"></div>
+            </div>
+            <div class="field"><label>Alergias o condiciones relevantes</label><textarea class="textarea" name="allergies">${escapeHtml(state.profile.allergies)}</textarea></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div><h3>Seguridad y contingencia</h3><p>El PIN se solicita para cancelar una alerta reciente.</p></div></div>
+            <div class="field"><label>PIN de cancelación</label><input class="input" name="pin" type="password" inputmode="numeric" maxlength="6" value="${escapeHtml(state.profile.pin)}"></div>
+            <div class="field"><label>Contacto alternativo configurable</label><input class="input" name="contingencyContact" value="${escapeHtml(state.settings.contingencyContact || '')}" placeholder="Configurar desde variables de entorno en producción"></div>
+            <label class="silent-row"><input type="checkbox" name="biometric" ${state.profile.biometric ? 'checked' : ''}> Bloqueo biométrico opcional</label>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div><h3>Contacto de emergencia</h3><p>${state.profile.emergencyContacts.length} contacto(s) registrado(s).</p></div><button class="btn btn-outline btn-sm" type="button" data-action="add-contact">Añadir</button></div>
+            <div class="list">${state.profile.emergencyContacts.map(c => `<div class="list-item"><div class="list-main"><div><p class="list-title">${escapeHtml(c.name)}</p><p class="list-sub">${escapeHtml(c.relation)} · ${escapeHtml(c.phone)}</p></div><button class="icon-btn" type="button" data-remove-contact="${c.id}" aria-label="Eliminar contacto">×</button></div></div>`).join('')}</div>
+          </section>
+
+          <button class="btn btn-primary btn-block mt-16" type="submit">Guardar cambios</button>
+          ${ui.installPrompt ? `<button class="btn btn-outline btn-block mt-8" type="button" data-action="install-app">Instalar aplicación</button>` : ''}
+          <button class="btn btn-ghost btn-block mt-8" type="button" data-action="reset-demo">Restablecer datos de demostración</button>
+        </form>`;
+    }
+
+    function renderOperator() {
+      const views = { central: renderCentral, alerts: renderAlertQueuePage, map: renderOperatorMap, 'operator-profile': renderOperatorProfile };
+      mainView.innerHTML = (views[ui.currentView] || renderCentral)();
+    }
+
+    function activeAlerts() { return state.alerts.filter(a => !TERMINAL_STATUSES.includes(a.status)); }
+
+    function renderMetrics() {
+      const active = activeAlerts();
+      const critical = active.filter(a => a.priority === 'Crítica').length;
+      const assigned = active.filter(a => a.unitId).length;
+      const available = state.units.filter(u => u.status === 'Disponible').length;
+      return `<div class="metric-grid">
+        <div class="metric"><div class="metric-label">Alertas activas</div><div class="metric-value">${active.length}</div><div class="metric-change">Actualización local en vivo</div></div>
+        <div class="metric"><div class="metric-label">Alertas críticas</div><div class="metric-value">${critical}</div><div class="metric-change">Requieren priorización</div></div>
+        <div class="metric"><div class="metric-label">Unidades asignadas</div><div class="metric-value">${assigned}</div><div class="metric-change">${available} disponibles</div></div>
+        <div class="metric"><div class="metric-label">Respuesta promedio</div><div class="metric-value">7.4<span style="font-size:.7rem"> min</span></div><div class="metric-change">Datos de demostración</div></div>
+      </div>`;
+    }
+
+    function renderCentral() {
+      const selected = getSelectedAlert();
+      return `
+        <div class="page-head"><div><div class="eyebrow">Central de videovigilancia</div><h2>Operación en tiempo real</h2><p>Alertas, unidades y cámaras en una vista coordinada.</p></div><button class="btn btn-primary btn-sm" data-action="request-notifications">Activar avisos</button></div>
+        ${renderMetrics()}
+        <div class="desktop-grid central mt-12">
+          <section class="card sticky-panel">
+            <div class="card-head"><div><h3>Bandeja priorizada</h3><p>${activeAlerts().length} alertas abiertas</p></div><span class="chip red">En vivo</span></div>
+            <div class="list">${renderAlertList(activeAlerts().slice(0, 8), selected?.id)}</div>
+          </section>
+          <div>${renderMap({ focusAlert: selected, operational: true })}</div>
+          <section class="card sticky-panel">${selected ? renderAlertDetail(selected) : '<div class="empty">Selecciona una alerta.</div>'}</section>
+        </div>`;
+    }
+
+    function renderAlertQueuePage() {
+      const selected = getSelectedAlert();
+      const sorted = [...activeAlerts()].sort((a, b) => {
+        const p = { 'Crítica': 4, 'Alta': 3, 'Media': 2, 'Pendiente': 1 };
+        return (p[b.priority] - p[a.priority]) || (new Date(a.createdAt) - new Date(b.createdAt));
+      });
+      return `
+        <div class="page-head"><div><div class="eyebrow">Gestión de casos</div><h2>Bandeja de alertas</h2><p>Ordenada por prioridad y tiempo transcurrido.</p></div></div>
+        <div class="desktop-grid two">
+          <section class="card"><div class="list">${renderAlertList(sorted, selected?.id)}</div></section>
+          <section class="card sticky-panel">${selected ? renderAlertDetail(selected) : '<div class="empty">Selecciona una alerta.</div>'}</section>
+        </div>`;
+    }
+
+    function renderOperatorMap() {
+      return `
+        <div class="page-head"><div><div class="eyebrow">Mapa operacional</div><h2>Despliegue territorial</h2><p>Vista simulada de emergencias, unidades y cámaras.</p></div></div>
+        ${renderMap({ focusAlert: getSelectedAlert(), operational: true, tall: true })}
+        <div class="desktop-grid two mt-12">
+          <section class="card"><div class="card-head"><div><h3>Unidades</h3><p>Estado de disponibilidad</p></div></div><div class="list">${state.units.map(u => `<div class="list-item"><div class="list-main"><div><p class="list-title">${u.id} · ${escapeHtml(u.name)}</p><p class="list-sub">${escapeHtml(u.type)} · ${u.members} integrantes</p></div>${statusChip(u.status)}</div></div>`).join('')}</div></section>
+          <section class="card"><div class="card-head"><div><h3>Cámaras cercanas</h3><p>Adaptador VMS/ONVIF simulado</p></div></div><div class="list">${state.cameras.slice(0, 10).map(c => `<div class="list-item"><div class="list-main"><div><p class="list-title">${c.id} · ${escapeHtml(c.name)}</p><p class="list-sub">${escapeHtml(c.sector)} · ${escapeHtml(c.adapter)}</p></div><button class="btn btn-outline btn-sm" data-camera-id="${c.id}">Ver</button></div></div>`).join('')}</div></section>
+        </div>`;
+    }
+
+    function renderOperatorProfile() {
+      return `
+        <div class="page-head"><div><div class="eyebrow">Sesión interna</div><h2>Operador OP-01</h2><p>Permisos y controles de la sesión de demostración.</p></div><button class="btn btn-outline btn-sm" data-action="logout">Cerrar sesión</button></div>
+        <section class="card">
+          <div class="detail-grid">
+            <div class="detail-row"><dt>Rol</dt><dd>Operador de videovigilancia</dd></div>
+            <div class="detail-row"><dt>Turno</dt><dd>Turno A · Demo</dd></div>
+            <div class="detail-row"><dt>Acceso</dt><dd>Alertas y unidades</dd></div>
+            <div class="detail-row"><dt>Auditoría</dt><dd>Registro habilitado</dd></div>
+          </div>
+          <button class="btn btn-primary btn-block mt-16" data-action="request-notifications">Permitir notificaciones del navegador</button>
+        </section>`;
+    }
+
+    function renderAlertList(alerts, selectedId) {
+      if (!alerts.length) return '<div class="empty"><strong>Sin alertas abiertas</strong><p class="small">La bandeja está despejada.</p></div>';
+      return alerts.map(a => `<article class="list-item clickable ${a.id === selectedId ? 'selected' : ''}" data-alert-id="${a.id}" tabindex="0">
+        <div style="display:flex; gap:10px"><span class="priority-bar ${priorityClass(a.priority)}"></span><div style="flex:1;min-width:0">
+          <div class="list-main"><div><p class="list-title">${escapeHtml(a.code)} · ${escapeHtml(a.type)}</p><p class="list-sub">${escapeHtml(a.sector)} · ${escapeHtml(a.citizenName)}</p></div><strong class="tiny nowrap" data-elapsed="${a.createdAt}">${elapsedText(a.createdAt)}</strong></div>
+          <div class="list-meta">${priorityChip(a.priority)}${statusChip(a.status)}${a.unitId ? `<span class="chip blue">${a.unitId}</span>` : ''}</div>
+        </div></div>
+      </article>`).join('');
+    }
+
+    function renderAlertDetail(alert) {
+      const nearbyCameras = state.cameras.filter(c => c.status === 'Disponible').slice(0, 3);
+      const availableUnits = state.units.filter(u => u.status === 'Disponible').slice(0, 4);
+      return `
+        <div class="card-head"><div><h3>${escapeHtml(alert.code)}</h3><p>${escapeHtml(alert.type)} · ${escapeHtml(alert.citizenName)}</p></div>${priorityChip(alert.priority)}</div>
+        <div class="detail-grid">
+          <div class="detail-row"><dt>Estado</dt><dd>${escapeHtml(alert.status)}</dd></div>
+          <div class="detail-row"><dt>Transcurrido</dt><dd data-elapsed="${alert.createdAt}">${elapsedText(alert.createdAt)}</dd></div>
+          <div class="detail-row"><dt>Ubicación</dt><dd>${alert.lat.toFixed(5)}, ${alert.lng.toFixed(5)}</dd></div>
+          <div class="detail-row"><dt>Precisión</dt><dd>±${Math.round(alert.accuracy)} m</dd></div>
+          <div class="detail-row"><dt>Teléfono</dt><dd>${escapeHtml(alert.phone)}</dd></div>
+          <div class="detail-row"><dt>Batería</dt><dd>${alert.battery}% · ${escapeHtml(alert.connection)}</dd></div>
+        </div>
+        <div class="section-divider"></div>
+        <div class="field"><label>Prioridad</label><select id="prioritySelect" class="select" data-priority-alert="${alert.id}">${['Crítica','Alta','Media','Baja','Pendiente'].map(p => `<option ${alert.priority === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+        <div class="action-row">
+          <button class="btn btn-outline btn-sm" data-op-action="receive" ${alert.status !== 'Alerta enviada' ? 'disabled' : ''}>Recibir</button>
+          <button class="btn btn-outline btn-sm" data-op-action="verify">Verificar</button>
+          <button class="btn btn-primary btn-sm" data-op-action="confirm">Confirmar</button>
+          <button class="btn btn-success btn-sm" data-op-action="assign">Asignar unidad</button>
+          <button class="btn btn-warning btn-sm" data-op-action="escalate">Escalar</button>
+          <button class="btn btn-outline btn-sm" data-action="simulate-whatsapp">WhatsApp demo</button>
+          <button class="btn btn-danger btn-sm" data-op-action="close">Cerrar</button>
+        </div>
+        <div class="section-divider"></div>
+        <div class="card-head"><div><h3>Recursos próximos</h3><p>Selección calculada en la demostración</p></div></div>
+        <div class="list">
+          ${availableUnits.map(u => `<div class="list-item"><div class="list-main"><div><p class="list-title">${u.id} · ${escapeHtml(u.name)}</p><p class="list-sub">${escapeHtml(u.type)} · ${(2.1 + Number(u.id.slice(-1)) / 3).toFixed(1)} km</p></div><button class="btn btn-outline btn-sm" data-assign-unit="${u.id}">Asignar</button></div></div>`).join('')}
+          ${nearbyCameras.map(c => `<div class="list-item"><div class="list-main"><div><p class="list-title">${c.id} · ${escapeHtml(c.name)}</p><p class="list-sub">${escapeHtml(c.sector)} · señal simulada</p></div><button class="btn btn-outline btn-sm" data-camera-id="${c.id}">Ver</button></div></div>`).join('')}
+        </div>
+        <div class="section-divider"></div>
+        <div class="card-head"><div><h3>Línea de tiempo</h3><p>${alert.timeline.length} eventos registrados</p></div></div>
+        ${renderTimeline(alert, true)}
+      `;
+    }
+
+    function renderTimeline(alert, compact = false) {
+      const visible = compact ? alert.timeline.slice(-6) : alert.timeline;
+      return `<div class="timeline">${visible.map((item, index) => `<div class="timeline-item ${index === visible.length - 1 ? 'current' : 'done'}"><div class="timeline-rail"><span class="timeline-dot"></span></div><div class="timeline-content"><strong>${escapeHtml(item.status)}</strong><small>${formatDate(item.at)} · ${escapeHtml(item.actor)}${item.note ? `<br>${escapeHtml(item.note)}` : ''}</small></div></div>`).join('')}</div>`;
+    }
+
+    function renderMap({ focusAlert = null, operational = false, citizenMode = false, tall = false } = {}) {
+      const alerts = operational ? activeAlerts().slice(0, 12) : (focusAlert ? [focusAlert] : []);
+      const units = operational ? state.units.slice(0, 8) : (focusAlert?.unitId ? state.units.filter(u => u.id === focusAlert.unitId) : []);
+      const cameras = operational ? state.cameras.slice(0, 10) : [];
+      const pos = (index, kind) => {
+        const base = kind === 'alert' ? 18 : kind === 'unit' ? 38 : 12;
+        return { left: `${base + ((index * 17) % 64)}%`, top: `${18 + ((index * 23 + base) % 64)}%` };
+      };
+      return `<section class="card map-card ${tall ? 'tall-map' : ''}">
+        <div class="map-toolbar"><div><strong>${operational ? 'Mapa operacional' : 'Ubicación de la emergencia'}</strong><br><small>${focusAlert ? `${focusAlert.lat.toFixed(5)}, ${focusAlert.lng.toFixed(5)} · ±${Math.round(focusAlert.accuracy)} m` : 'Nuevo Chimbote · vista simulada'}</small></div><span class="chip ${isOnline() ? 'green' : 'yellow'}">${isOnline() ? 'En vivo' : 'Caché local'}</span></div>
+        <div class="map-canvas" style="${tall ? 'height:520px' : ''}">
+          <div class="map-legend"><span><i class="dot"></i> Emergencia</span><span><i class="dot blue"></i> Unidad</span>${operational ? '<span><i class="dot navy"></i> Cámara</span>' : ''}</div>
+          ${alerts.map((a, i) => { const p = pos(i, 'alert'); return `<button type="button" class="map-marker alert" style="left:${p.left};top:${p.top}" data-alert-id="${a.id}" aria-label="Alerta ${a.code}"><span class="pin"><span>!</span></span><span class="marker-label">${escapeHtml(a.code)}</span></button>`; }).join('')}
+          ${units.map((u, i) => { const p = pos(i + 2, 'unit'); return `<div class="map-marker unit" style="left:${p.left};top:${p.top}" title="${escapeHtml(u.name)}"><span class="pin"><span>U</span></span><span class="marker-label">${u.id}</span></div>`; }).join('')}
+          ${cameras.map((c, i) => { const p = pos(i + 3, 'camera'); return `<button type="button" class="map-marker camera" style="left:${p.left};top:${p.top}" data-camera-id="${c.id}" aria-label="Cámara ${c.id}"><span class="pin"><span>●</span></span></button>`; }).join('')}
+        </div>
+      </section>`;
+    }
+
+    function renderSupervisor() {
+      const views = { overview: renderSupervisorOverview, audit: renderAudit, reports: renderReports, users: renderUsers };
+      mainView.innerHTML = (views[ui.currentView] || renderSupervisorOverview)();
+    }
+
+    function renderSupervisorOverview() {
+      const active = activeAlerts();
+      const critical = active.filter(a => a.priority === 'Crítica');
+      return `
+        <div class="page-head"><div><div class="eyebrow">Supervisión operativa</div><h2>Resumen de servicio</h2><p>Indicadores, alertas críticas y disponibilidad de recursos.</p></div></div>
+        ${renderMetrics()}
+        <div class="desktop-grid two mt-12">
+          <section class="card"><div class="card-head"><div><h3>Alertas críticas</h3><p>${critical.length} casos requieren control</p></div></div><div class="list">${renderAlertList(critical.length ? critical : active.slice(0, 3), state.selectedAlertId)}</div></section>
+          <section class="card"><div class="card-head"><div><h3>Carga por sector</h3><p>Alertas registradas en los datos de demostración</p></div></div>${renderBars(groupCount(state.alerts, 'sector'), 'red')}</section>
+        </div>
+        <div class="desktop-grid two mt-12">
+          <section class="card"><div class="card-head"><div><h3>Estado de unidades</h3><p>Flota operativa simulada</p></div></div>${renderBars(groupCount(state.units, 'status'))}</section>
+          <section class="card"><div class="card-head"><div><h3>Acciones recientes</h3><p>Auditoría inmutable desde la interfaz</p></div></div>${renderAuditList(state.audit.slice(0, 8))}</section>
+        </div>`;
+    }
+
+    function renderAudit() {
+      return `
+        <div class="page-head"><div><div class="eyebrow">Trazabilidad</div><h2>Auditoría del sistema</h2><p>Las entradas no se pueden editar ni eliminar desde la aplicación.</p></div><span class="chip green">Solo lectura</span></div>
+        <section class="card">${renderAuditList(state.audit)}</section>`;
+    }
+
+    function renderAuditList(entries) {
+      return `<div class="list">${entries.map(e => `<div class="list-item"><div class="list-main"><div><p class="list-title">${escapeHtml(e.action)}</p><p class="list-sub">${formatDate(e.at)} · ${escapeHtml(e.actor)}<br>${escapeHtml(e.detail)}</p></div><span class="chip gray">Inmutable</span></div></div>`).join('')}</div>`;
+    }
+
+    function renderReports() {
+      return `
+        <div class="page-head"><div><div class="eyebrow">Análisis</div><h2>Reportes e indicadores</h2><p>Resumen generado con los 35 casos ficticios incluidos.</p></div><div class="action-row"><button class="btn btn-outline btn-sm" data-action="export-csv">Exportar CSV</button><button class="btn btn-primary btn-sm" data-action="print-report">Imprimir / PDF</button></div></div>
+        <div class="desktop-grid two">
+          <section class="card"><div class="card-head"><div><h3>Alertas por tipo</h3><p>Distribución histórica y activa</p></div></div>${renderBars(groupCount(state.alerts, 'type'), 'red')}</section>
+          <section class="card"><div class="card-head"><div><h3>Alertas por sector</h3><p>Incidencia territorial simulada</p></div></div>${renderBars(groupCount(state.alerts, 'sector'))}</section>
+        </div>
+        <div class="desktop-grid two mt-12">
+          <section class="card"><div class="card-head"><div><h3>Tiempos operativos</h3><p>Promedios de demostración</p></div></div><div class="metric-grid"><div class="metric"><div class="metric-label">Recepción</div><div class="metric-value">42<span style="font-size:.7rem"> s</span></div></div><div class="metric"><div class="metric-label">Asignación</div><div class="metric-value">3.1<span style="font-size:.7rem"> min</span></div></div><div class="metric"><div class="metric-label">Llegada</div><div class="metric-value">7.4<span style="font-size:.7rem"> min</span></div></div><div class="metric"><div class="metric-label">Atención total</div><div class="metric-value">31<span style="font-size:.7rem"> min</span></div></div></div></section>
+          <section class="card"><div class="card-head"><div><h3>Calificación ciudadana</h3><p>Promedio de alertas cerradas</p></div></div><div class="text-center" style="padding:22px"><div style="font-size:3rem;font-weight:950;color:var(--yellow)">4.5</div><div class="small muted">★★★★★ · 30 atenciones evaluadas</div></div></section>
+        </div>`;
+    }
+
+    function groupCount(items, key) {
+      return items.reduce((acc, item) => { const value = item[key] || 'Sin dato'; acc[value] = (acc[value] || 0) + 1; return acc; }, {});
+    }
+    function renderBars(group, color = '') {
+      const entries = Object.entries(group).sort((a,b) => b[1]-a[1]).slice(0, 10);
+      const max = Math.max(...entries.map(e => e[1]), 1);
+      return `<div class="bar-list">${entries.map(([label, count]) => `<div class="bar-row"><span>${escapeHtml(label)}</span><div class="bar-track"><div class="bar-fill ${color}" style="width:${Math.max(5, count/max*100)}%"></div></div><strong>${count}</strong></div>`).join('')}</div>`;
+    }
+
+    function renderUsers() {
+      return `
+        <div class="page-head"><div><div class="eyebrow">Administración</div><h2>Usuarios y recursos</h2><p>Datos ficticios preparados para validar el flujo.</p></div><button class="btn btn-outline btn-sm" data-action="logout">Salir</button></div>
+        <div class="metric-grid">
+          <div class="metric"><div class="metric-label">Ciudadanos</div><div class="metric-value">20</div></div>
+          <div class="metric"><div class="metric-label">Operadores</div><div class="metric-value">5</div></div>
+          <div class="metric"><div class="metric-label">Supervisores</div><div class="metric-value">2</div></div>
+          <div class="metric"><div class="metric-label">Unidades</div><div class="metric-value">10</div></div>
+        </div>
+        <section class="card mt-12"><div class="card-head"><div><h3>Configuración disponible</h3><p>Vista de demostración de roles, cámaras, sectores e instituciones.</p></div></div><div class="quick-grid"><button class="quick-action"><span>👥</span><span>Roles y permisos</span></button><button class="quick-action"><span>📹</span><span>20 cámaras</span></button><button class="quick-action"><span>⌖</span><span>6 sectores</span></button></div></section>`;
+    }
+
+    function renderUnit() {
+      const views = { assignment: renderUnitAssignment, route: renderUnitRoute, evidence: renderUnitEvidence, 'unit-profile': renderUnitProfile };
+      mainView.innerHTML = (views[ui.currentView] || renderUnitAssignment)();
+    }
+
+    function renderUnitAssignment() {
+      const alert = getUnitAssignment();
+      return `
+        <div class="page-head"><div><div class="eyebrow">${escapeHtml(state.unitProfile.unitId)} · ${escapeHtml(state.unitProfile.plate)}</div><h2>Servicio asignado</h2><p>Recibe, atiende y documenta la intervención.</p></div>${statusChip(state.unitProfile.status)}</div>
+        ${alert ? `
+          <section class="card red-card active-banner"><div class="eyebrow" style="color:#111111">Asignación prioritaria</div><div class="active-code">${escapeHtml(alert.code)}</div><div class="muted small">${escapeHtml(alert.type)} · ${escapeHtml(alert.sector)}</div><div class="active-meta"><span class="chip white">${escapeHtml(alert.priority)}</span><span class="chip white" data-elapsed="${alert.createdAt}">${elapsedText(alert.createdAt)}</span><span class="chip white">${alert.accuracy} m GPS</span></div></section>
+          ${renderMap({ focusAlert: alert })}
+          <section class="card">
+            <div class="card-head"><div><h3>Datos operativos</h3><p>Información mínima para la respuesta</p></div>${statusChip(alert.status)}</div>
+            <div class="detail-grid"><div class="detail-row"><dt>Ciudadano</dt><dd>${escapeHtml(alert.citizenName)}</dd></div><div class="detail-row"><dt>Dirección</dt><dd>${escapeHtml(alert.address)}</dd></div><div class="detail-row"><dt>Central</dt><dd>${escapeHtml(alert.assignedOperator || 'OP-01')}</dd></div><div class="detail-row"><dt>ETA</dt><dd>${alert.eta || 7} minutos</dd></div></div>
+            <div class="action-row mt-16">
+              <button class="btn btn-primary" data-unit-action="accept">Aceptar</button>
+              <button class="btn btn-outline" data-unit-action="enroute">Iniciar ruta</button>
+              <button class="btn btn-success" data-unit-action="arrive">Registrar llegada</button>
+              <button class="btn btn-warning" data-unit-action="support">Pedir apoyo</button>
+              <button class="btn btn-danger" data-unit-action="complete">Finalizar atención</button>
+            </div>
+          </section>` : `<section class="card empty"><div class="empty-icon">🚓</div><strong>Sin asignaciones activas</strong><p class="small">La unidad se encuentra disponible para un nuevo servicio.</p></section>`}`;
+    }
+
+    function renderUnitRoute() {
+      const alert = getUnitAssignment();
+      return `
+        <div class="page-head"><div><div class="eyebrow">Navegación</div><h2>Ruta de respuesta</h2><p>Seguimiento GPS simulado de la unidad.</p></div></div>
+        ${alert ? `${renderMap({ focusAlert: alert, tall: true })}<section class="card mt-12"><div class="detail-grid"><div class="detail-row"><dt>Distancia</dt><dd>2.4 km</dd></div><div class="detail-row"><dt>Tiempo estimado</dt><dd>${alert.eta || 7} min</dd></div></div><button class="btn btn-primary btn-block mt-16" data-unit-action="enroute">Compartir GPS e iniciar navegación</button></section>` : '<section class="card empty"><strong>No hay ruta activa</strong></section>'}`;
+    }
+
+    function renderUnitEvidence() {
+      const alert = getUnitAssignment();
+      return `
+        <div class="page-head"><div><div class="eyebrow">Documentación</div><h2>Evidencias e informe</h2><p>Los archivos permanecen locales en esta demostración.</p></div></div>
+        <section class="card">
+          <div class="quick-grid"><button class="quick-action" data-action="attach-photo"><span>▣</span><span>Fotografía</span></button><button class="quick-action" data-action="attach-video"><span>▶</span><span>Video</span></button><button class="quick-action" data-action="attach-audio"><span>◉</span><span>Audio</span></button><button class="quick-action" data-action="attach-file"><span>＋</span><span>Archivo</span></button></div>
+          <div class="section-divider"></div>
+          ${alert ? `<div class="list">${alert.evidence.length ? alert.evidence.map(e => `<div class="list-item"><div class="list-main"><div><p class="list-title">${escapeHtml(e.name)}</p><p class="list-sub">${escapeHtml(e.type)} · ${formatDate(e.createdAt)}</p></div><span class="chip ${e.simulated ? 'yellow' : 'green'}">${e.simulated ? 'Demo' : 'Local'}</span></div></div>`).join('') : '<div class="empty"><strong>Sin evidencias adjuntas</strong></div>'}</div>` : '<div class="empty"><strong>Sin intervención activa</strong></div>'}
+        </section>
+        ${alert ? `<section class="card"><div class="field"><label>Informe de intervención</label><textarea id="unitReport" class="textarea" placeholder="Describe las acciones realizadas">${escapeHtml(alert.report || '')}</textarea></div><button class="btn btn-primary btn-block" data-action="save-report">Guardar informe</button></section>` : ''}`;
+    }
+
+    function renderUnitProfile() {
+      const unit = state.units.find(u => u.id === state.unitProfile.unitId);
+      return `
+        <div class="page-head"><div><div class="eyebrow">Estado operativo</div><h2>${escapeHtml(state.unitProfile.unitId)} · ${escapeHtml(state.unitProfile.plate)}</h2><p>${escapeHtml(state.unitProfile.operatorName)} · ${escapeHtml(unit?.name || '')}</p></div><button class="btn btn-outline btn-sm" data-action="logout">Salir</button></div>
+        <section class="card">
+          <div class="card-head"><div><h3>Disponibilidad</h3><p>La central recibe cada cambio con fecha y responsable.</p></div></div>
+          <div class="unit-state-grid">${['Disponible','En intervención','Fuera de servicio','Sin conexión'].map(s => `<button class="unit-state-btn ${state.unitProfile.status === s ? 'active' : ''}" data-unit-status="${s}">${s}</button>`).join('')}</div>
+        </section>
+        <section class="card"><div class="detail-grid"><div class="detail-row"><dt>Integrantes</dt><dd>${unit?.members || 3}</dd></div><div class="detail-row"><dt>Tipo</dt><dd>${escapeHtml(unit?.type || 'Serenazgo')}</dd></div><div class="detail-row"><dt>GPS</dt><dd>Compartiendo</dd></div><div class="detail-row"><dt>Conexión</dt><dd>${isOnline() ? 'En línea' : 'Contingencia'}</dd></div></div></section>`;
+    }
+
+    function bindHoldButton() {
+      const button = document.getElementById('emergencyButton');
+      const wrap = document.getElementById('holdWrap');
+      const text = document.getElementById('holdText');
+      if (!button || !wrap || button.dataset.bound) return;
+      button.dataset.bound = '1';
+      let start = 0, frame = 0, active = false;
+      const reset = () => {
+        active = false; cancelAnimationFrame(frame); wrap.style.setProperty('--hold-angle', '0deg');
+        button.classList.remove('holding'); if (text) text.innerHTML = 'MANTÉN PRESIONADO<br>PARA ENVIAR ALERTA';
+      };
+      const tick = now => {
+        if (!active) return;
+        const progress = Math.min(1, (now - start) / 2000);
+        wrap.style.setProperty('--hold-angle', `${progress * 360}deg`);
+        if (text) text.innerHTML = progress < 1 ? `CONFIRMANDO<br>${Math.ceil((1-progress)*2)} s` : 'ALERTA ENVIADA';
+        if (progress >= 1 && !ui.holdTriggered) {
+          ui.holdTriggered = true; active = false; button.classList.remove('holding'); createCitizenAlert();
+          return;
+        }
+        frame = requestAnimationFrame(tick);
+      };
+      button.addEventListener('pointerdown', event => {
+        event.preventDefault(); ui.holdTriggered = false; active = true; start = performance.now(); button.setPointerCapture?.(event.pointerId); button.classList.add('holding'); frame = requestAnimationFrame(tick);
+        if (navigator.vibrate && !ui.silent) navigator.vibrate(40);
+      });
+      ['pointerup','pointercancel','lostpointercapture'].forEach(type => button.addEventListener(type, () => { if (!ui.holdTriggered) reset(); }));
+      button.addEventListener('keydown', event => {
+        if ((event.key === 'Enter' || event.key === ' ') && !active) { event.preventDefault(); active = true; start = performance.now(); button.classList.add('holding'); frame = requestAnimationFrame(tick); }
+      });
+      button.addEventListener('keyup', event => { if ((event.key === 'Enter' || event.key === ' ') && !ui.holdTriggered) reset(); });
+      document.getElementById('silentToggle')?.addEventListener('change', e => { ui.silent = e.target.checked; });
+    }
+
+    function createCitizenAlert() {
+      if (getCitizenActiveAlert()) { showToast('Ya existe una emergencia activa.', 'error'); setCurrentView('active'); return; }
+      const code = `BR-${String(state.nextAlertNumber++).padStart(6, '0')}`;
+      const now = new Date();
+      const alert = {
+        id: uid('ALT'), code, citizenId: state.profile.id, citizenName: `${state.profile.firstName} ${state.profile.lastName}`,
+        phone: state.profile.phone, typeId: 'otro', type: 'Sin clasificar', priority: 'Pendiente', institution: 'Por verificar',
+        status: 'Alerta enviada', createdAt: now.toISOString(), updatedAt: now.toISOString(),
+        cancelUntil: new Date(now.getTime() + 10000).toISOString(),
+        lat: ui.gps.lat, lng: ui.gps.lng, accuracy: ui.gps.accuracy || 25,
+        address: 'Ubicación GPS capturada · dirección por resolver', sector: 'Por determinar',
+        battery: null, connection: isOnline() ? 'Datos' : 'Sin conexión', silent: ui.silent,
+        delivery: isOnline() ? 'Enviada a la central' : 'En cola local', assignedOperator: null, unitId: null, eta: null,
+        evidence: [], locations: [{ lat: ui.gps.lat, lng: ui.gps.lng, accuracy: ui.gps.accuracy || 25, at: now.toISOString() }],
+        timeline: [{ id: uid('TL'), status: 'Alerta enviada', at: now.toISOString(), actor: 'Ciudadano', note: isOnline() ? 'Alerta enviada desde el dispositivo.' : 'Alerta guardada localmente por falta de conexión.' }],
+        rating: null, report: '', contact: state.profile.emergencyContacts[0] || null,
+        medical: { blood: state.profile.blood, allergies: state.profile.allergies, mobility: state.profile.mobility }
+      };
+      state.alerts.unshift(alert); state.selectedAlertId = alert.id;
+      if (!isOnline()) { state.outbox.push({ id: alert.id, queuedAt: now.toISOString(), attempts: 0 }); scheduleRetry(); }
+      audit('CREAR_ALERTA', `${code} · ${alert.delivery}`, 'Ciudadano');
+      saveState();
+      if (navigator.vibrate && !alert.silent) navigator.vibrate([100, 80, 180]);
+      playTone();
+      ui.currentView = 'active'; render();
+      showToast(`${code}: alerta creada. Selecciona el tipo de emergencia.`, 'success');
+      requestLocation(true);
+      collectDeviceData(alert);
+      startCancelTicker();
+    }
+
+    function chooseAlertType(typeId) {
+      const alert = getCitizenActiveAlert();
+      const type = ALERT_TYPES.find(t => t.id === typeId);
+      if (!alert || !type) return;
+      alert.typeId = type.id; alert.type = type.label; alert.priority = type.priority; alert.institution = type.institution; alert.updatedAt = new Date().toISOString();
+      alert.timeline.push({ id: uid('TL'), status: alert.status, at: alert.updatedAt, actor: 'Ciudadano', note: `Tipo de emergencia informado: ${type.label}.` });
+      audit('CLASIFICAR_ALERTA', `${alert.code} · ${type.label}`, 'Ciudadano'); saveState(); render();
+      showToast(`Emergencia clasificada como ${type.label}.`, 'success');
+      notifyBrowser('Nueva alerta ciudadana', `${alert.code} · ${type.label} · ${type.priority}`);
+    }
+
+    function startCancelTicker() {
+      clearInterval(ui.cancelTicker);
+      ui.cancelTicker = setInterval(() => {
+        const alert = getCitizenActiveAlert();
+        const el = document.getElementById('cancelCountdown');
+        if (!alert?.cancelUntil) { clearInterval(ui.cancelTicker); return; }
+        const remaining = Math.max(0, Math.ceil((new Date(alert.cancelUntil).getTime() - Date.now()) / 1000));
+        if (el) el.textContent = remaining;
+        if (remaining <= 0) { clearInterval(ui.cancelTicker); alert.cancelUntil = null; saveState(); render(); }
+      }, 500);
+    }
+
+    function openCancelDialog() {
+      const alert = getCitizenActiveAlert();
+      if (!alert || !alert.cancelUntil || Date.now() > new Date(alert.cancelUntil).getTime()) { showToast('El periodo de cancelación segura terminó.', 'error'); return; }
+      showModal('Cancelar alerta', 'Confirma el PIN de seguridad. PIN demo: 1234.', `
+        <form id="cancelForm"><div class="field"><label for="cancelPin">PIN</label><input id="cancelPin" class="input" name="pin" type="password" inputmode="numeric" maxlength="6" required></div><button class="btn btn-danger btn-block" type="submit">Confirmar cancelación</button></form>`);
+    }
+
+    function cancelActiveAlert(pin) {
+      const alert = getCitizenActiveAlert();
+      if (!alert) return;
+      if (String(pin) !== String(state.profile.pin)) { showToast('PIN incorrecto.', 'error'); return; }
+      if (!alert.cancelUntil || Date.now() > new Date(alert.cancelUntil).getTime()) { showToast('El periodo de cancelación terminó.', 'error'); closeModal(); return; }
+      changeAlertStatus(alert, 'Cancelada', 'Cancelación autenticada por el ciudadano.', 'Ciudadano');
+      alert.cancelUntil = null; state.outbox = state.outbox.filter(x => x.id !== alert.id); saveState(); closeModal(); render(); showToast('La alerta fue cancelada y quedó registrada.', 'success');
+    }
+
+    function changeAlertStatus(alert, status, note, actor) {
+      const previous = alert.status;
+      alert.status = status; alert.updatedAt = new Date().toISOString();
+      alert.timeline.push({ id: uid('TL'), status, at: alert.updatedAt, actor, note: `${note} Estado anterior: ${previous}.` });
+      audit('CAMBIO_ESTADO', `${alert.code}: ${previous} → ${status}`, actor);
+      saveState();
+    }
+
+    function operatorAction(action) {
+      const alert = getSelectedAlert(); if (!alert) return;
+      const mapping = {
+        receive: ['Recibida por la central', 'Alerta recibida por la central.'],
+        verify: ['En verificación', 'Operador revisa datos, ubicación y cámaras cercanas.'],
+        confirm: ['Emergencia confirmada', 'Emergencia confirmada por el operador.'],
+        assign: ['Unidad asignada', 'Unidad U-03 asignada a la emergencia.'],
+        escalate: ['Escalada a otra institución', 'Caso escalado a la institución recomendada.'],
+        close: ['Cerrada', 'Caso cerrado con informe de demostración.']
+      };
+      const [status, note] = mapping[action] || [];
+      if (!status) return;
+      if (action === 'assign') { assignUnit(alert, 'U-03'); return; }
+      changeAlertStatus(alert, status, note, 'Operador OP-01');
+      if (action === 'close') alert.report = alert.report || 'Cierre registrado por el operador en la demostración.';
+      render(); showToast(`${alert.code}: ${status}.`, 'success');
+    }
+
+    function assignUnit(alert, unitId) {
+      const unit = state.units.find(u => u.id === unitId); if (!unit) return;
+      alert.unitId = unitId; alert.assignedOperator = 'OP-01'; alert.eta = 5 + Number(unitId.slice(-1)) % 4;
+      changeAlertStatus(alert, 'Unidad asignada', `${unit.name} asignada con ETA de ${alert.eta} min.`, 'Operador OP-01');
+      unit.status = 'Asignada';
+      if (unitId === state.unitProfile.unitId) state.unitProfile.status = 'Asignada';
+      saveState(); render(); showToast(`${unit.name} asignada a ${alert.code}.`, 'success');
+      notifyBrowser('Nueva asignación', `${alert.code} · ${alert.type}`);
+    }
+
+    function unitAction(action) {
+      const alert = getUnitAssignment(); if (!alert) { showToast('No hay una asignación activa.', 'error'); return; }
+      const actor = `${state.unitProfile.unitId} · ${state.unitProfile.operatorName}`;
+      if (action === 'accept') { state.unitProfile.status = 'Asignada'; changeAlertStatus(alert, 'Unidad asignada', 'Asignación aceptada por la unidad.', actor); }
+      if (action === 'enroute') { state.unitProfile.status = 'En camino'; alert.eta = alert.eta || 7; changeAlertStatus(alert, 'Unidad en camino', 'La unidad inició navegación y comparte GPS.', actor); }
+      if (action === 'arrive') { state.unitProfile.status = 'En intervención'; alert.eta = 0; changeAlertStatus(alert, 'Unidad en el lugar', 'Llegada registrada con ubicación de la unidad.', actor); }
+      if (action === 'support') { alert.timeline.push({ id: uid('TL'), status: alert.status, at: new Date().toISOString(), actor, note: 'La unidad solicitó apoyo adicional.' }); audit('SOLICITAR_APOYO', alert.code, actor); }
+      if (action === 'complete') {
+        state.unitProfile.status = 'Disponible';
+        const unit = state.units.find(u => u.id === state.unitProfile.unitId); if (unit) unit.status = 'Disponible';
+        changeAlertStatus(alert, 'Emergencia atendida', 'Intervención finalizada por la unidad.', actor);
+        setTimeout(() => { if (!TERMINAL_STATUSES.includes(alert.status)) { changeAlertStatus(alert, 'Cerrada', 'Cierre automático de la demostración tras la atención.', 'Sistema'); render(); } }, 900);
+      }
+      saveState(); render(); showToast(`Estado actualizado: ${alert.status}.`, 'success');
+    }
+
+    async function collectDeviceData(alert) {
+      if (!alert) return;
+      try {
+        if (navigator.getBattery) {
+          const battery = await navigator.getBattery();
+          alert.battery = Math.round(battery.level * 100);
+        }
+      } catch (_) {}
+      try {
+        const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (connection) alert.connection = String(connection.effectiveType || connection.type || alert.connection).toUpperCase();
+      } catch (_) {}
+      saveState();
+      if (state.session.role === 'citizen' && ui.currentView === 'active') render();
+    }
+
+    function requestLocation(force = false) {
+      if (!navigator.geolocation) { ui.gps.status = 'No compatible'; renderHeader(); return; }
+      ui.gps.status = 'Solicitando';
+      navigator.geolocation.getCurrentPosition(position => {
+        ui.gps = { status: 'Disponible', lat: position.coords.latitude, lng: position.coords.longitude, accuracy: position.coords.accuracy };
+        const alert = getCitizenActiveAlert();
+        if (alert && force) {
+          alert.lat = ui.gps.lat; alert.lng = ui.gps.lng; alert.accuracy = ui.gps.accuracy;
+          alert.locations.push({ lat: ui.gps.lat, lng: ui.gps.lng, accuracy: ui.gps.accuracy, at: new Date().toISOString() });
+          saveState();
+        }
+        render();
+      }, error => {
+        ui.gps.status = error.code === 1 ? 'Sin permiso' : 'No disponible';
+        ui.gps.accuracy = 25; render();
+      }, { enableHighAccuracy: true, timeout: 9000, maximumAge: force ? 0 : 30000 });
+    }
+
+    function manageGeoWatch() {
+      const active = getCitizenActiveAlert();
+      if (active && navigator.geolocation && ui.geoWatchId === null) {
+        ui.geoWatchId = navigator.geolocation.watchPosition(position => {
+          ui.gps = { status: 'Disponible', lat: position.coords.latitude, lng: position.coords.longitude, accuracy: position.coords.accuracy };
+          const alert = getCitizenActiveAlert(); if (!alert) return;
+          const last = alert.locations[alert.locations.length - 1];
+          if (!last || Date.now() - new Date(last.at).getTime() > 15000) {
+            alert.lat = ui.gps.lat; alert.lng = ui.gps.lng; alert.accuracy = ui.gps.accuracy;
+            alert.locations.push({ lat: ui.gps.lat, lng: ui.gps.lng, accuracy: ui.gps.accuracy, at: new Date().toISOString() });
+            alert.locations = alert.locations.slice(-50); saveState();
+          }
+        }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+      }
+      if (!active && ui.geoWatchId !== null) { navigator.geolocation.clearWatch(ui.geoWatchId); ui.geoWatchId = null; }
+    }
+
+    function toggleOffline() {
+      state.networkOverride = !state.networkOverride; saveState(); render();
+      if (isOnline()) { showToast('Conexión simulada restablecida.', 'success'); flushOutbox(); }
+      else showToast('Modo sin conexión activado. Las alertas se guardarán localmente.');
+    }
+
+    function scheduleRetry() {
+      clearTimeout(scheduleRetry.timer);
+      scheduleRetry.timer = setTimeout(() => {
+        if (isOnline()) { flushOutbox(); ui.retryDelay = 2000; }
+        else {
+          state.outbox.forEach(x => x.attempts = (x.attempts || 0) + 1); saveState();
+          ui.retryDelay = Math.min(ui.retryDelay * 2, 30000); scheduleRetry();
+        }
+      }, ui.retryDelay);
+    }
+
+    function flushOutbox() {
+      if (!isOnline() || !state.outbox.length) return;
+      const count = state.outbox.length;
+      state.outbox.forEach(item => {
+        const alert = state.alerts.find(a => a.id === item.id);
+        if (alert) {
+          alert.delivery = 'Enviada a la central'; alert.connection = 'Datos';
+          alert.timeline.push({ id: uid('TL'), status: alert.status, at: new Date().toISOString(), actor: 'Sistema', note: 'Alerta sincronizada automáticamente tras recuperar conexión.' });
+          audit('SINCRONIZAR_ALERTA', alert.code, 'Sistema');
+        }
+      });
+      state.outbox = []; saveState(); render(); showToast(`${count} alerta(s) sincronizada(s) sin duplicados.`, 'success');
+    }
+
+    function playTone() {
+      if (ui.silent) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 680; gain.gain.setValueAtTime(.0001, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.12, ctx.currentTime + .02); gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + .45);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + .5);
+      } catch (_) {}
+    }
+
+    function notifyBrowser(title, body) {
+      if (!state.settings.notifications || !('Notification' in window) || Notification.permission !== 'granted') return;
+      try { new Notification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' }); } catch (_) {}
+    }
+
+    async function requestNotifications() {
+      if (!('Notification' in window)) { showToast('Este navegador no admite notificaciones.', 'error'); return; }
+      const permission = await Notification.requestPermission();
+      state.settings.notifications = permission === 'granted'; saveState();
+      showToast(permission === 'granted' ? 'Notificaciones activadas.' : 'Permiso de notificaciones no concedido.', permission === 'granted' ? 'success' : 'error');
+    }
+
+    function attachFile(file) {
+      const role = state.session.role;
+      const alert = role === 'citizen' ? getCitizenActiveAlert() : role === 'unit' ? getUnitAssignment() : getSelectedAlert();
+      if (!alert || !file) { showToast('No hay una emergencia activa para adjuntar el archivo.', 'error'); return; }
+      const max = 15 * 1024 * 1024;
+      if (file.size > max) { showToast('El archivo supera el límite de 15 MB de la demostración.', 'error'); return; }
+      alert.evidence.push({ id: uid('EVI'), name: file.name || 'captura', type: file.type || 'application/octet-stream', size: file.size, createdAt: new Date().toISOString(), simulated: false });
+      alert.timeline.push({ id: uid('TL'), status: alert.status, at: new Date().toISOString(), actor: ROLE_LABELS[role], note: `Evidencia adjunta: ${file.name || 'archivo'}.` });
+      audit('ADJUNTAR_EVIDENCIA', `${alert.code} · ${file.name || 'archivo'}`); saveState(); render(); showToast('Evidencia registrada localmente.', 'success');
+    }
+
+    function simulateWhatsApp() {
+      const alert = getSelectedAlert();
+      if (!alert) return;
+      const target = state.settings.contingencyContact || 'CONTACTO_CONFIGURABLE';
+      const mapLink = `https://maps.google.com/?q=${alert.lat},${alert.lng}`;
+      const message = `ALERTA BOTÓN ROJO. Código: ${alert.code}. Tipo: ${alert.type}. Usuario: ${alert.citizenName}. Ubicación: ${mapLink}. Fecha y hora: ${formatDate(alert.createdAt)}.`;
+      alert.timeline.push({ id: uid('TL'), status: alert.status, at: new Date().toISOString(), actor: 'Sistema', note: `Mensaje WhatsApp simulado para ${target}.` });
+      audit('WHATSAPP_SIMULADO', `${alert.code} · ${target}`, 'Operador OP-01');
+      saveState();
+      showModal('WhatsApp simulado', `Destino configurable: ${target}`, `<div class="list-item"><p class="list-title">Mensaje registrado, no enviado</p><p class="list-sub">${escapeHtml(message)}</p></div><p class="small muted mt-12">En producción, el destino y las credenciales deben provenir de variables de entorno y el envío debe ejecutarse desde el backend.</p>`);
+    }
+
+    function openCamera(cameraId) {
+      const camera = state.cameras.find(c => c.id === cameraId); if (!camera) return;
+      audit('VISUALIZAR_CAMARA', `${camera.id} · ${camera.name}`, 'Operador OP-01');
+      showModal(`${camera.id} · ${camera.name}`, `${camera.sector} · Adaptador ${camera.adapter}`, `<div class="camera-sim"><div class="camera-cross"></div></div><p class="small muted mt-12">Este flujo simula el adaptador de cámaras. En producción debe conectarse a VMS, ONVIF o RTSP mediante un servicio seguro del backend.</p>`);
+    }
+
+    function saveProfile(form) {
+      const data = new FormData(form);
+      ['firstName','lastName','address','blood','mobility','allergies','pin'].forEach(key => { if (data.has(key)) state.profile[key] = String(data.get(key)).trim(); });
+      state.profile.biometric = data.get('biometric') === 'on';
+      state.settings.contingencyContact = String(data.get('contingencyContact') || '').trim();
+      audit('EDITAR_PERFIL', 'El ciudadano actualizó sus datos personales.', 'Ciudadano'); saveState(); showToast('Perfil actualizado.', 'success'); render();
+    }
+
+    function openRegister() {
+      showModal('Crear cuenta ciudadana', 'Registro y OTP simulados para esta versión HTML.', `
+        <form id="registerForm">
+          <div class="form-grid"><div class="field"><label>Nombres</label><input class="input" name="firstName" required></div><div class="field"><label>Apellidos</label><input class="input" name="lastName" required></div></div>
+          <div class="field"><label>DNI o documento</label><input class="input" name="document" inputmode="numeric" required></div>
+          <div class="field"><label>Teléfono</label><input class="input" name="phone" inputmode="tel" required></div>
+          <div class="field"><label>Correo opcional</label><input class="input" name="email" type="email"></div>
+          <label class="silent-row" style="border-radius:13px;margin:0 0 14px"><input type="checkbox" name="terms" required> Acepto términos, GPS y notificaciones</label>
+          <button class="btn btn-danger btn-block" type="submit">Enviar código OTP</button>
+        </form>`);
+    }
+
+    function submitRegistration(form) {
+      const data = Object.fromEntries(new FormData(form));
+      sessionStorage.setItem('pending_registration', JSON.stringify(data));
+      showModal('Verificar teléfono', 'Para la demostración usa el código 123456.', `<form id="otpForm"><div class="field"><label>Código OTP</label><input class="input" name="otp" inputmode="numeric" maxlength="6" required></div><button class="btn btn-danger btn-block" type="submit">Verificar y crear cuenta</button></form>`);
+    }
+
+    function verifyOtp(otp) {
+      if (String(otp) !== '123456') { showToast('Código OTP incorrecto.', 'error'); return; }
+      try {
+        const pending = JSON.parse(sessionStorage.getItem('pending_registration') || '{}');
+        state.profile.firstName = pending.firstName || state.profile.firstName; state.profile.lastName = pending.lastName || state.profile.lastName;
+        state.profile.document = pending.document || state.profile.document; state.profile.phone = pending.phone || state.profile.phone; state.profile.email = pending.email || state.profile.email;
+      } catch (_) {}
+      state.session = { loggedIn: true, role: 'citizen' }; ui.currentView = 'home'; audit('REGISTRO_CIUDADANO', 'Cuenta creada con OTP simulado.', 'Ciudadano'); saveState(); closeModal(); render(); requestLocation(); showToast('Cuenta creada y teléfono verificado.', 'success');
+    }
+
+    function showContacts() {
+      showModal('Contactos de emergencia', 'Información protegida del ciudadano.', `<div class="list">${state.profile.emergencyContacts.map(c => `<div class="list-item"><p class="list-title">${escapeHtml(c.name)}</p><p class="list-sub">${escapeHtml(c.relation)} · ${escapeHtml(c.phone)}</p></div>`).join('')}</div>`);
+    }
+
+    function addContact() {
+      showModal('Nuevo contacto', 'Los datos se almacenarán localmente en esta demostración.', `<form id="contactForm"><div class="field"><label>Nombre</label><input class="input" name="name" required></div><div class="field"><label>Relación</label><input class="input" name="relation" required></div><div class="field"><label>Teléfono</label><input class="input" name="phone" inputmode="tel" required></div><button class="btn btn-primary btn-block" type="submit">Guardar contacto</button></form>`);
+    }
+
+    function safetyTips() {
+      showModal('Consejos de seguridad', 'Prioriza tu integridad durante una emergencia.', `<div class="list"><div class="list-item"><p class="list-title">Busca un lugar seguro</p><p class="list-sub">No te expongas para capturar fotografías o video.</p></div><div class="list-item"><p class="list-title">Mantén el GPS activo</p><p class="list-sub">La ubicación ayuda a la central y a la unidad asignada.</p></div><div class="list-item"><p class="list-title">Comunica datos breves</p><p class="list-sub">Describe riesgos inmediatos, personas afectadas y referencias visibles.</p></div></div>`);
+    }
+
+    function exportCsv() {
+      const headers = ['codigo','fecha','tipo','prioridad','estado','sector','unidad','tiempo_min'];
+      const rows = state.alerts.map(a => [a.code, a.createdAt, a.type, a.priority, a.status, a.sector, a.unitId || '', Math.max(0, Math.round((new Date(a.updatedAt)-new Date(a.createdAt))/60000))]);
+      const csv = [headers, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `reporte_boton_rojo_${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      audit('EXPORTAR_REPORTE', 'Reporte CSV descargado.', 'Supervisor'); showToast('Reporte CSV generado.', 'success');
+    }
+
+    function updateElapsedLabels() {
+      document.querySelectorAll('[data-elapsed]').forEach(el => { el.textContent = elapsedText(el.dataset.elapsed); });
+    }
+
+    document.addEventListener('click', event => {
+      const viewButton = event.target.closest('[data-view]');
+      if (viewButton) { setCurrentView(viewButton.dataset.view); return; }
+
+      const authRole = event.target.closest('[data-auth-role]');
+      if (authRole) { state.session = { loggedIn: true, role: authRole.dataset.authRole }; ui.currentView = DEFAULT_VIEW[state.session.role]; audit('INICIO_SESION', `Acceso rápido como ${ROLE_LABELS[state.session.role]}.`); saveState(); render(); requestLocation(); return; }
+
+      const alertEl = event.target.closest('[data-alert-id]');
+      if (alertEl) { state.selectedAlertId = alertEl.dataset.alertId; audit('VISUALIZAR_ALERTA', state.alerts.find(a => a.id === state.selectedAlertId)?.code || ''); saveState(); if (state.session.role === 'operator' && ui.currentView === 'map') ui.currentView = 'central'; render(); return; }
+
+      const driverSampleEl = event.target.closest('[data-driver-sample]');
+      if (driverSampleEl) {
+        const sample = driverSampleEl.dataset.driverSample;
+        if (DRIVER_DEMO_PROFILES[sample]) { ui.driverSample = sample; render(); }
+        return;
+      }
+
+      const typeEl = event.target.closest('[data-type-id]');
+      if (typeEl) { chooseAlertType(typeEl.dataset.typeId); return; }
+
+      const cameraEl = event.target.closest('[data-camera-id]');
+      if (cameraEl) { openCamera(cameraEl.dataset.cameraId); return; }
+
+      const assignEl = event.target.closest('[data-assign-unit]');
+      if (assignEl) { const alert = getSelectedAlert(); if (alert) assignUnit(alert, assignEl.dataset.assignUnit); return; }
+
+      const opEl = event.target.closest('[data-op-action]');
+      if (opEl) { operatorAction(opEl.dataset.opAction); return; }
+
+      const unitEl = event.target.closest('[data-unit-action]');
+      if (unitEl) { unitAction(unitEl.dataset.unitAction); return; }
+
+      const unitStatus = event.target.closest('[data-unit-status]');
+      if (unitStatus) {
+        state.unitProfile.status = unitStatus.dataset.unitStatus; const unit = state.units.find(u => u.id === state.unitProfile.unitId); if (unit) unit.status = state.unitProfile.status;
+        audit('CAMBIAR_ESTADO_UNIDAD', `${state.unitProfile.unitId} → ${state.unitProfile.status}`, state.unitProfile.operatorName); saveState(); render(); showToast('Estado de la unidad actualizado.', 'success'); return;
+      }
+
+      const removeContact = event.target.closest('[data-remove-contact]');
+      if (removeContact) { state.profile.emergencyContacts = state.profile.emergencyContacts.filter(c => c.id !== removeContact.dataset.removeContact); saveState(); render(); showToast('Contacto eliminado.'); return; }
+
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (!action) return;
+      if (action === 'start-driver-scan') { ui.driverScanStage = 'scanner'; render(); scrollAppTop('smooth'); }
+      if (action === 'simulate-driver-scan') { ui.driverScanStage = 'result'; render(); scrollAppTop('smooth'); showToast('QR de demostración leído. No se utilizó la cámara.', 'success'); }
+      if (action === 'reset-driver-scan') { ui.driverScanStage = 'scanner'; render(); scrollAppTop('smooth'); }
+      if (action === 'driver-scan-intro') { ui.driverScanStage = 'intro'; render(); scrollAppTop('smooth'); }
+      if (action === 'driver-report-demo') {
+        const profile = DRIVER_DEMO_PROFILES[ui.driverSample] || DRIVER_DEMO_PROFILES.mototaxi;
+        showModal('Reporte de inconsistencia', 'Ejemplo visual: no se enviará información.', `<div class="driver-demo-notice"><span class="driver-demo-icon">i</span><div><strong>Formulario demostrativo</strong>En una versión real, el ciudadano podría indicar que la fotografía, placa o vehículo no coincide.</div></div><div class="field"><label>Conductor consultado</label><input class="input" value="${escapeHtml(profile.name)}" disabled></div><div class="field"><label>Motivo</label><select class="select" disabled><option>La placa no coincide</option><option>La fotografía no coincide</option><option>El vehículo es diferente</option></select></div><div class="field"><label>Observación</label><textarea class="textarea" placeholder="Este campo es solo una vista previa" disabled></textarea></div><button class="btn btn-outline btn-block" type="button" data-action="close-modal">Cerrar demostración</button>`);
+      }
+      if (action === 'close-modal') closeModal();
+      if (action === 'open-register') openRegister();
+      if (action === 'toggle-offline') toggleOffline();
+      if (action === 'request-cancel') openCancelDialog();
+      if (action === 'show-contacts') showContacts();
+      if (action === 'safety-tips') safetyTips();
+      if (action === 'add-contact') addContact();
+      if (action === 'attach-photo') document.getElementById('photoInput').click();
+      if (action === 'attach-video') document.getElementById('videoInput').click();
+      if (action === 'attach-audio') document.getElementById('audioInput').click();
+      if (action === 'attach-file') document.getElementById('fileInput').click();
+      if (action === 'simulate-call') { const a = getCitizenActiveAlert(); if (a) { a.timeline.push({ id: uid('TL'), status: a.status, at: new Date().toISOString(), actor: 'Ciudadano', note: 'Intento de llamada a la central registrado en la demostración.' }); audit('REGISTRAR_LLAMADA', a.code, 'Ciudadano'); saveState(); } showToast('Llamada simulada registrada.'); }
+      if (action === 'request-notifications') requestNotifications();
+      if (action === 'simulate-whatsapp') simulateWhatsApp();
+      if (action === 'export-csv') exportCsv();
+      if (action === 'print-report') window.print();
+      if (action === 'save-report') { const a = getUnitAssignment(); if (a) { a.report = document.getElementById('unitReport')?.value || ''; audit('GUARDAR_INFORME', a.code, state.unitProfile.operatorName); saveState(); showToast('Informe guardado.', 'success'); } }
+      if (action === 'install-app' && ui.installPrompt) { ui.installPrompt.prompt(); ui.installPrompt.userChoice.finally(() => { ui.installPrompt = null; render(); }); }
+      if (action === 'logout') { state.session.loggedIn = false; saveState(); render(); showToast('Sesión cerrada.'); }
+      if (action === 'reset-demo') { if (confirm('¿Restablecer todos los datos locales de demostración?')) { localStorage.removeItem(STORE_KEY); state = freshState(); state.session.loggedIn = true; state.session.role = 'citizen'; ui.currentView = 'home'; saveState(); render(); showToast('Datos de demostración restablecidos.', 'success'); } }
+    });
+
+    document.addEventListener('change', event => {
+      if (event.target.id === 'prioritySelect') {
+        const alert = state.alerts.find(a => a.id === event.target.dataset.priorityAlert); if (!alert) return;
+        const previous = alert.priority; alert.priority = event.target.value; alert.updatedAt = new Date().toISOString(); audit('MODIFICAR_PRIORIDAD', `${alert.code}: ${previous} → ${alert.priority}`, 'Operador OP-01'); saveState(); render(); showToast('Prioridad actualizada.', 'success');
+      }
+    });
+
+    document.addEventListener('submit', event => {
+      event.preventDefault();
+      if (event.target.id === 'loginForm') {
+        const role = document.getElementById('loginRole').value; state.session = { loggedIn: true, role }; ui.currentView = DEFAULT_VIEW[role]; audit('INICIO_SESION', `Inicio de sesión de demostración como ${ROLE_LABELS[role]}.`); saveState(); render(); requestLocation(); showToast('Sesión iniciada.', 'success');
+      }
+      if (event.target.id === 'registerForm') submitRegistration(event.target);
+      if (event.target.id === 'otpForm') verifyOtp(new FormData(event.target).get('otp'));
+      if (event.target.id === 'cancelForm') cancelActiveAlert(new FormData(event.target).get('pin'));
+      if (event.target.id === 'profileForm') saveProfile(event.target);
+      if (event.target.id === 'contactForm') {
+        const data = Object.fromEntries(new FormData(event.target)); state.profile.emergencyContacts.push({ id: uid('EC'), name: data.name, relation: data.relation, phone: data.phone }); audit('AGREGAR_CONTACTO', data.name, 'Ciudadano'); saveState(); closeModal(); render(); showToast('Contacto agregado.', 'success');
+      }
+      if (event.target.id === 'chatForm') {
+        const alert = getCitizenActiveAlert(); const text = String(new FormData(event.target).get('message') || '').trim();
+        if (alert && text) { state.messages[alert.id] = state.messages[alert.id] || []; state.messages[alert.id].push({ id: uid('MSG'), from: 'citizen', text, at: new Date().toISOString() }); audit('ENVIAR_MENSAJE', alert.code, 'Ciudadano'); saveState(); render(); }
+      }
+    });
+
+    roleSelect.addEventListener('change', () => {
+      state.session.role = roleSelect.value; ui.currentView = DEFAULT_VIEW[state.session.role]; audit('CAMBIO_ROL_DEMO', ROLE_LABELS[state.session.role], 'Sistema'); saveState(); scrollAppTop('auto'); render();
+    });
+
+    ['photoInput','videoInput','audioInput','fileInput'].forEach(id => document.getElementById(id).addEventListener('change', event => { const file = event.target.files?.[0]; if (file) attachFile(file); event.target.value = ''; }));
+
+    window.addEventListener('online', () => { renderHeader(); flushOutbox(); });
+    window.addEventListener('offline', () => { renderHeader(); showToast('Se perdió la conexión. El sistema activó la cola local.'); });
+    window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); ui.installPrompt = event; if (state.session.loggedIn) render(); });
+    window.addEventListener('appinstalled', () => { ui.installPrompt = null; showToast('Aplicación instalada.', 'success'); });
+
+    setInterval(updateElapsedLabels, 30000);
+
+    render();
+    if (state.session.loggedIn) requestLocation();
+    if (state.outbox.length) scheduleRetry();
+  </script>
+
+  <script>
+    (() => {
+      const clock = document.getElementById('deviceTime');
+      const updateClock = () => {
+        if (!clock) return;
+        clock.textContent = new Intl.DateTimeFormat('es-PE', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(new Date());
+      };
+      updateClock();
+      setInterval(updateClock, 30000);
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "Botón Rojo - Nuevo Chimbote Seguro",
+  "short_name": "Botón Rojo",
+  "description": "Demostración móvil del sistema Botón Rojo para ciudadano, operador, supervisor y unidad de respuesta.",
+  "lang": "es-PE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f0df",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
